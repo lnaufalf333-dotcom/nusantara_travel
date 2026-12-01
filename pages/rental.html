@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rental Kendaraan | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="rental_badge">Rental Kendaraan</span>
+      <h1 data-i18n="rental_title">Armada Mobil &amp; Motor</h1>
+      <p data-i18n="rental_desc">Tersedia layanan dengan sopir maupun lepas kunci sesuai ketentuan.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <input type="search" id="rental-search" class="form-control" data-i18n-placeholder="search_placeholder" placeholder="Cari kendaraan...">
+        <select id="rental-category" class="form-control">
+          <option value="all">Semua Kategori / All</option>
+          <option value="car">Rental Mobil / Car</option>
+          <option value="motorcycle">Rental Motor / Motorcycle</option>
+        </select>
+        <select id="rental-method" class="form-control">
+          <option value="all">Semua Metode / All</option>
+          <option value="with_driver">Dengan Sopir / With Driver</option>
+          <option value="self_drive">Lepas Kunci / Self Drive</option>
+        </select>
+        <select id="rental-avail" class="form-control">
+          <option value="all">Semua Status / All</option>
+          <option value="available">Tersedia / Available</option>
+          <option value="unavailable">Tidak Tersedia / Unavailable</option>
+        </select>
+      </div>
+
+      <div id="rental-grid" class="grid grid-3">
+        <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/rental.js"></script>
+</body>
+</html>

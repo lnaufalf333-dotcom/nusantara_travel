@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemesanan Online | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <h1 data-i18n="booking_title">Formulir Pemesanan</h1>
+      <p>Lengkapi detail perjalanan Anda. Pesanan akan diverifikasi dan dikonfirmasi oleh tim kami.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="booking-success-box" class="notice-box" style="display:none;margin-bottom:24px;">
+        <strong>Pesanan Terkirim!</strong> Kode Booking Anda: <strong id="success-code"></strong>.
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="./my-bookings.html" class="btn btn-primary btn-sm" data-i18n="nav_my_bookings">Pesanan Saya</a>
+          <a id="success-wa-link" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">Konfirmasi via WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="booking-layout">
+        <div class="booking-card">
+          <div class="tabs" id="booking-tabs">
+            <button type="button" class="tab-btn active" data-tab="tour" data-i18n="tab_tour">Pesan Paket Wisata</button>
+            <button type="button" class="tab-btn" data-tab="rental" data-i18n="tab_rental">Pesan Rental Kendaraan</button>
+            <button type="button" class="tab-btn" data-tab="custom" data-i18n="tab_custom">Permintaan Custom Trip</button>
+          </div>
+
+          <!-- A. Tour Booking Form -->
+          <form id="form-tour">
+            <div class="form-group">
+              <label class="form-label">Pilih Paket Wisata</label>
+              <select id="tour-package" class="form-control" required></select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tanggal Perjalanan</label>
+                <input type="date" id="tour-date" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Jumlah Peserta (Pax)</label>
+                <input type="number" id="tour-pax" class="form-control" min="1" value="2" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Lokasi Penjemputan</label>
+                <select id="tour-pickup-type" class="form-control">
+                  <option value="Airport Pickup" data-i18n="pickup_airport">Penjemputan Bandara</option>
+                  <option value="Hotel" data-i18n="pickup_hotel">Hotel / Penginapan</option>
+                  <option value="Custom Location" data-i18n="pickup_custom">Lokasi Pilihan Sendiri</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Detail Alamat / Nama Hotel</label>
+                <input type="text" id="tour-pickup-detail" class="form-control" placeholder="Contoh: Hotel di Kuta Mandalika" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="phone_label">Nomor WhatsApp / Telepon</label>
+              <input type="tel" id="tour-phone" class="form-control" required placeholder="08xxxxxxxxxx">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Catatan Tambahan</label>
+              <textarea id="tour-notes" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_submit_booking">Kirim Pesanan</button>
+          </form>
+
+          <!-- B. Rental Booking Form -->
+          <form id="form-rental" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Pilih Kendaraan</label>
+                <select id="rental-vehicle" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Metode Rental</label>
+                <select id="rental-method" class="form-control">
+                  <option value="with_driver" data-i18n="with_driver">Dengan Sopir</option>
+                  <option value="self_drive" data-i18n="self_drive">Lepas Kunci</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tanggal Mulai</label>
+                <input type="date" id="rental-start" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tanggal Selesai</label>
+                <input type="date" id="rental-end" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Lokasi Pengambilan</label>
+                <input type="text" id="rental-pickup" class="form-control" placeholder="Bandara / Hotel / Custom" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lokasi Pengembalian</label>
+                <input type="text" id="rental-return" class="form-control" placeholder="Bandara / Hotel / Custom" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="phone_label">Nomor WhatsApp / Telepon</label>
+              <input type="tel" id="rental-phone" class="form-control" required placeholder="08xxxxxxxxxx">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Catatan Tambahan</label>
+              <textarea id="rental-notes" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btn_submit_booking">Kirim Pesanan</button>
+          </form>
+
+          <!-- C. Custom Trip Form -->
+          <form id="form-custom" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" data-i18n="name_label">Nama Lengkap</label>
+                <input type="text" id="custom-name" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="phone_label">Nomor WhatsApp / Telepon</label>
+                <input type="tel" id="custom-phone" class="form-control" required placeholder="08xxxxxxxxxx">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Tanggal Perjalanan</label>
+                <input type="date" id="custom-date" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Jumlah Peserta</label>
+                <input type="number" id="custom-pax" class="form-control" min="1" value="2" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Durasi Perjalanan</label>
+                <input type="text" id="custom-duration" class="form-control" placeholder="Contoh: 3 Hari 2 Malam" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Lokasi Penjemputan</label>
+                <input type="text" id="custom-pickup" class="form-control" placeholder="Bandara / Hotel / Custom" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Destinasi yang Ingin Dikunjungi</label>
+              <textarea id="custom-destinations" class="form-control" placeholder="Contoh: Kuta Mandalika, Pink Beach, Gili Trawangan, Desa Sade" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Permintaan Khusus</label>
+              <textarea id="custom-notes" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-accent" style="width:100%;" data-i18n="btn_submit_booking">Kirim Permintaan Custom Trip</button>
+          </form>
+        </div>
+
+        <aside class="summary-card">
+          <h3>Ringkasan Pesanan</h3>
+          <div id="booking-summary" style="margin-top:14px;"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/booking.js"></script>
+</body>
+</html>

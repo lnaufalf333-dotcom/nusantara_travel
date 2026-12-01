@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paket Wisata | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="pkg_badge">Paket Wisata Unggulan</span>
+      <h1 data-i18n="pkg_title">Pilihan Paket Perjalanan</h1>
+      <p data-i18n="pkg_desc">Harga dan ketersediaan dikonfirmasi oleh tim kami. Data contoh ditandai sebelum dikonfigurasi admin.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <input type="search" id="pkg-search" class="form-control" data-i18n-placeholder="search_placeholder" placeholder="Cari paket wisata...">
+        <select id="pkg-category" class="form-control">
+          <option value="all">Semua Kategori / All</option>
+          <option value="cultural">Budaya / Cultural</option>
+          <option value="island">Bahari / Island</option>
+          <option value="adventure">Petualangan / Adventure</option>
+        </select>
+        <select id="pkg-duration" class="form-control">
+          <option value="all">Semua Durasi / All</option>
+          <option value="1">1 Hari / 1 Day</option>
+          <option value="2-3">2 - 3 Hari / Days</option>
+          <option value="4+">4+ Hari / Days</option>
+        </select>
+        <select id="pkg-sort" class="form-control">
+          <option value="default">Urutkan / Sort</option>
+          <option value="price_asc">Harga Terendah / Lowest</option>
+          <option value="price_desc">Harga Tertinggi / Highest</option>
+        </select>
+      </div>
+
+      <div id="packages-grid" class="grid grid-3">
+        <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/packages.js"></script>
+</body>
+</html>

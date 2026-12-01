@@ -1,0 +1,36 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isValidProofFile() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+        (request.resource.contentType.matches('image/.*') ||
+         request.resource.contentType == 'application/pdf');
+    }
+
+    function isValidImageFile() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
+    // Payment proofs: strictly private to owner and admin (never public)
+    match /payment_proofs/{userId}/{bookingId}/{fileName} {
+      allow read: if (isSignedIn() && request.auth.uid == userId) || isAdmin();
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidProofFile();
+    }
+
+    // Public catalog media (packages, vehicles, gallery): public read, admin write
+    match /{folder}/{allPaths=**} {
+      allow read: if folder in ['packages', 'vehicles', 'gallery', 'destinations'];
+      allow write: if folder in ['packages', 'vehicles', 'gallery', 'destinations'] && isAdmin() && isValidImageFile();
+    }
+  }
+}

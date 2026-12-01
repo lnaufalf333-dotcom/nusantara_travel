@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak Kami | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="contact_badge">Hubungi Kami</span>
+      <h1 data-i18n="contact_title">Siap Merencanakan Perjalanan Anda?</h1>
+      <p data-i18n="contact_desc">Hubungi tim kami di Kuta Mandalika melalui WhatsApp atau formulir kontak.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-white">
+      <div class="container grid grid-2">
+        <div class="feature-card">
+          <h3>NUSANTARA SASAK TRAVEL AND RENTAL</h3>
+          <div style="display:grid;gap:18px;margin-top:20px;">
+            <div style="display:flex;gap:12px;">
+              <i data-lucide="map-pin" style="color:var(--color-primary);flex-shrink:0;"></i>
+              <div>
+                <strong>Alamat / Address</strong>
+                <p id="contact-address" style="color:var(--color-text-muted);">Mengalung, Kuta Mandalika, Pujut, Lombok Tengah, Nusa Tenggara Barat, Indonesia.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <i data-lucide="message-circle" style="color:#25D366;flex-shrink:0;"></i>
+              <div>
+                <strong>WhatsApp</strong>
+                <p><a href="https://wa.me/6287830371966?text=Halo%20Nusantara%20Sasak%20Travel%20and%20Rental%2C%20saya%20ingin%20bertanya%20mengenai%20layanan%20wisata%20dan%20rental%20yang%20tersedia." target="_blank" rel="noopener" style="color:var(--color-primary);font-weight:600;">087830371966</a></p>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <i data-lucide="instagram" style="color:var(--color-accent);flex-shrink:0;"></i>
+              <div>
+                <strong>Instagram</strong>
+                <p><a href="https://www.instagram.com/nuarsa_travel_rental?evlk=MXEwYm92cm1lejhieA==" target="_blank" rel="noopener" style="color:var(--color-primary);font-weight:600;">@nuarsa_travel_rental</a></p>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;">
+              <i data-lucide="mail" style="color:var(--color-primary);flex-shrink:0;"></i>
+              <div>
+                <strong>Email</strong>
+                <p id="contact-email" style="color:var(--color-text-muted);">[Belum dikonfigurasi - Atur di Admin Settings]</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:28px;">
+            <a href="https://wa.me/6287830371966?text=Halo%20Nusantara%20Sasak%20Travel%20and%20Rental%2C%20saya%20ingin%20bertanya%20mengenai%20layanan%20wisata%20dan%20rental%20yang%20tersedia." target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <i data-lucide="message-circle"></i>
+              <span data-i18n="btn_whatsapp">Chat WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <h3>Kirim Pesan Cepat via WhatsApp</h3>
+          <p style="color:var(--color-text-muted);margin:8px 0 20px;font-size:0.9rem;">Isi formulir di bawah ini untuk membuka chat WhatsApp dengan pesan terformat otomatis.</p>
+          <form id="contact-wa-form">
+            <div class="form-group">
+              <label class="form-label" data-i18n="name_label">Nama Lengkap</label>
+              <input type="text" id="wa-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Layanan yang Diminati</label>
+              <select id="wa-service" class="form-control">
+                <option value="Paket Wisata">Paket Wisata / Tour Package</option>
+                <option value="Rental Mobil">Rental Mobil / Car Rental</option>
+                <option value="Rental Motor">Rental Motor / Motorcycle Rental</option>
+                <option value="Custom Trip">Custom Trip</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pesan / Pertanyaan</label>
+              <textarea id="wa-message" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              <i data-lucide="send"></i>
+              <span data-i18n="btn_whatsapp">Chat WhatsApp</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { buildWhatsAppUrl, loadPublicSettings } from '../js/main.js';
+    document.addEventListener('DOMContentLoaded', async () => {
+      const s = await loadPublicSettings();
+      if (s?.email) document.getElementById('contact-email').textContent = s.email;
+      if (s?.address) document.getElementById('contact-address').textContent = s.address;
+
+      document.getElementById('contact-wa-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('wa-name').value.trim();
+        const service = document.getElementById('wa-service').value;
+        const msg = document.getElementById('wa-message').value.trim();
+        const text = `Halo Nusantara Sasak Travel and Rental,\nNama: ${name}\nLayanan: ${service}\nPesan: ${msg}`;
+        window.open(buildWhatsAppUrl(text), '_blank', 'noopener');
+      });
+    });
+  </script>
+</body>
+</html>

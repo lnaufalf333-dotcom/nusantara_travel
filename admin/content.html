@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Content | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <form id="content-form">
+          <h3 style="margin-bottom:14px;">Konten Homepage (Bilingual)</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Hero Headline (ID)</label><input type="text" id="cnt-hero-id" class="form-control" value="Jelajahi Keindahan Lombok Bersama Nusantara Sasak"></div>
+            <div class="form-group"><label class="form-label">Hero Headline (EN)</label><input type="text" id="cnt-hero-en" class="form-control" value="Discover the Beauty of Lombok with Nusantara Sasak"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Hero Deskripsi (ID)</label><textarea id="cnt-hero-desc-id" class="form-control"></textarea></div>
+            <div class="form-group"><label class="form-label">Hero Description (EN)</label><textarea id="cnt-hero-desc-en" class="form-control"></textarea></div>
+          </div>
+          <div class="form-group"><label class="form-label">Hero Background Image URL</label><input type="url" id="cnt-hero-img" class="form-control"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">About Headline (ID)</label><input type="text" id="cnt-about-id" class="form-control"></div>
+            <div class="form-group"><label class="form-label">About Headline (EN)</label><input type="text" id="cnt-about-en" class="form-control"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">About Deskripsi (ID)</label><textarea id="cnt-about-desc-id" class="form-control"></textarea></div>
+            <div class="form-group"><label class="form-label">About Description (EN)</label><textarea id="cnt-about-desc-en" class="form-control"></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Konten Website</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
+    import { showToast } from '../js/main.js';
+    import { doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAdminShell('content', 'Website Content Management');
+      if (!isFirebaseConfigured()) return;
+      if (!(await requireAdmin())) return;
+
+      const snap = await getDoc(doc(db, 'website_content', 'homepage'));
+      if (snap.exists()) {
+        const d = snap.data();
+        document.getElementById('cnt-hero-id').value = d.heroHeadline_id || '';
+        document.getElementById('cnt-hero-en').value = d.heroHeadline_en || '';
+        document.getElementById('cnt-hero-desc-id').value = d.heroDesc_id || '';
+        document.getElementById('cnt-hero-desc-en').value = d.heroDesc_en || '';
+        document.getElementById('cnt-hero-img').value = d.heroImage || '';
+        document.getElementById('cnt-about-id').value = d.aboutHeadline_id || '';
+        document.getElementById('cnt-about-en').value = d.aboutHeadline_en || '';
+        document.getElementById('cnt-about-desc-id').value = d.aboutDesc_id || '';
+        document.getElementById('cnt-about-desc-en').value = d.aboutDesc_en || '';
+      }
+
+      document.getElementById('content-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await setDoc(doc(db, 'website_content', 'homepage'), {
+          heroHeadline_id: document.getElementById('cnt-hero-id').value.trim(),
+          heroHeadline_en: document.getElementById('cnt-hero-en').value.trim(),
+          heroDesc_id: document.getElementById('cnt-hero-desc-id').value.trim(),
+          heroDesc_en: document.getElementById('cnt-hero-desc-en').value.trim(),
+          heroImage: document.getElementById('cnt-hero-img').value.trim(),
+          aboutHeadline_id: document.getElementById('cnt-about-id').value.trim(),
+          aboutHeadline_en: document.getElementById('cnt-about-en').value.trim(),
+          aboutDesc_id: document.getElementById('cnt-about-desc-id').value.trim(),
+          aboutDesc_en: document.getElementById('cnt-about-desc-en').value.trim(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        showToast('Konten homepage berhasil diperbarui.', 'success');
+      });
+    });
+  </script>
+</body>
+</html>

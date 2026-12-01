@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <form id="settings-form">
+          <h3 style="margin-bottom:14px;">Identitas Perusahaan</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nama Perusahaan</label><input type="text" id="set-company-name" class="form-control" value="NUSANTARA SASAK TRAVEL AND RENTAL" required></div>
+            <div class="form-group"><label class="form-label">Nomor WhatsApp</label><input type="text" id="set-whatsapp" class="form-control" value="087830371966" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Email Perusahaan</label><input type="email" id="set-email" class="form-control" placeholder="email@perusahaan.com"></div>
+            <div class="form-group"><label class="form-label">URL Instagram</label><input type="url" id="set-instagram" class="form-control" value="https://www.instagram.com/nuarsa_travel_rental?evlk=MXEwYm92cm1lejhieA=="></div>
+          </div>
+          <div class="form-group"><label class="form-label">Alamat Lengkap</label><textarea id="set-address" class="form-control">Mengalung, Kuta Mandalika, Pujut, Lombok Tengah, Nusa Tenggara Barat, Indonesia.</textarea></div>
+
+          <hr style="margin:24px 0;border:none;border-top:1px solid var(--color-border);">
+          <h3 style="margin-bottom:14px;">Informasi Pembayaran Manual</h3>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nama Bank</label><input type="text" id="set-bank-name" class="form-control" placeholder="Contoh: Bank Mandiri / BCA / BRI"></div>
+            <div class="form-group"><label class="form-label">Nomor Rekening</label><input type="text" id="set-bank-number" class="form-control" placeholder="Isi nomor rekening resmi"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nama Pemilik Rekening</label><input type="text" id="set-bank-holder" class="form-control" placeholder="Sesuai buku tabungan"></div>
+            <div class="form-group"><label class="form-label">Metode Pembayaran</label><input type="text" id="set-pay-method" class="form-control" value="Transfer Bank"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Instruksi Tambahan</label><textarea id="set-pay-instructions" class="form-control" placeholder="Contoh: Cantumkan kode booking pada berita transfer."></textarea></div>
+
+          <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../js/admin/settings.js"></script>
+</body>
+</html>

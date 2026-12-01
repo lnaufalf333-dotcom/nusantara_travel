@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destinasi Lombok | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="dest_badge">Destinasi Populer</span>
+      <h1 data-i18n="dest_title">Pesona Alam &amp; Budaya Lombok</h1>
+      <p data-i18n="dest_desc">Temukan keajaiban pantai eksotis, pegunungan megah, dan tradisi Sasak yang autentik.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div id="destinations-grid" class="grid grid-3">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { pickLocalized, t } from '../js/language.js';
+    import { sampleDestinations, FALLBACK_IMAGE } from '../js/sample-data.js';
+    import { collection, getDocs, query, limit } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    let items = sampleDestinations;
+
+    async function load() {
+      if (isFirebaseConfigured() && db) {
+        try {
+          const snap = await getDocs(query(collection(db, 'destinations'), limit(30)));
+          if (!snap.empty) items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } catch (err) {
+          console.warn('Destinations load fallback:', err.message);
+        }
+      }
+      render();
+    }
+
+    function render() {
+      const host = document.getElementById('destinations-grid');
+      host.innerHTML = items.map((d) => `
+        <article class="card">
+          <div class="card-media">
+            <img src="${d.image || FALLBACK_IMAGE}" alt="${pickLocalized(d, 'name')}" onerror="this.src='${FALLBACK_IMAGE}'">
+            <span class="card-badge">${d.region || 'Lombok'}</span>
+            ${d.isSample ? `<span class="card-badge card-badge-right">${t('sample_tag')}</span>` : ''}
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${pickLocalized(d, 'name')}</h3>
+            <p class="card-desc">${pickLocalized(d, 'description')}</p>
+            <div class="card-footer">
+              <a href="./destination-detail.html?id=${encodeURIComponent(d.id)}" class="btn btn-outline btn-sm">${t('btn_view_details')}</a>
+              <a href="./booking.html?tab=custom" class="btn btn-accent btn-sm">Custom Trip</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', load);
+    window.addEventListener('languageChanged', render);
+  </script>
+</body>
+</html>

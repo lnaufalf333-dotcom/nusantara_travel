@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="gal_badge">Galeri Perjalanan</span>
+      <h1 data-i18n="gal_title">Momen Indah di Lombok</h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="tabs" id="gallery-filters">
+          <button class="tab-btn active" data-cat="all" data-i18n="all">Semua</button>
+          <button class="tab-btn" data-cat="beach">Beach</button>
+          <button class="tab-btn" data-cat="nature">Nature</button>
+          <button class="tab-btn" data-cat="island">Island</button>
+          <button class="tab-btn" data-cat="culture">Culture</button>
+        </div>
+
+        <div id="gallery-grid" class="grid grid-3">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="gallery-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:780px;padding:16px;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <strong id="modal-caption"></strong>
+        <button id="modal-close" class="modal-close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <img id="modal-img" src="" alt="Gallery Preview" style="width:100%;max-height:70vh;object-fit:contain;border-radius:8px;">
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { pickLocalized, t } from '../js/language.js';
+    import { sampleGallery, FALLBACK_IMAGE } from '../js/sample-data.js';
+    import { refreshIcons } from '../js/main.js';
+    import { collection, getDocs, query, limit } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    let items = sampleGallery;
+    let activeCat = 'all';
+
+    async function load() {
+      if (isFirebaseConfigured() && db) {
+        try {
+          const snap = await getDocs(query(collection(db, 'gallery'), limit(40)));
+          if (!snap.empty) items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } catch (err) {
+          console.warn(err.message);
+        }
+      }
+      render();
+    }
+
+    function render() {
+      const host = document.getElementById('gallery-grid');
+      const filtered = activeCat === 'all' ? items : items.filter((i) => i.category === activeCat);
+      if (!filtered.length) {
+        host.innerHTML = `<div class="state-box" style="grid-column:1 / -1;">${t('empty_data')}</div>`;
+        return;
+      }
+      host.innerHTML = filtered.map((g, idx) => `
+        <article class="card" style="cursor:pointer;" data-idx="${idx}">
+          <div class="card-media" style="height:240px;">
+            <img src="${g.image || FALLBACK_IMAGE}" alt="${pickLocalized(g, 'caption') || 'Lombok'}" onerror="this.src='${FALLBACK_IMAGE}'">
+            ${g.isSample ? `<span class="card-badge card-badge-right">${t('sample_tag')}</span>` : ''}
+          </div>
+          <div class="card-body" style="padding:14px 18px;">
+            <p style="font-size:0.9rem;font-weight:500;">${pickLocalized(g, 'caption')}</p>
+          </div>
+        </article>
+      `).join('');
+
+      host.querySelectorAll('.card').forEach((card, i) => {
+        card.addEventListener('click', () => {
+          const g = filtered[i];
+          document.getElementById('modal-img').src = g.image || FALLBACK_IMAGE;
+          document.getElementById('modal-caption').textContent = pickLocalized(g, 'caption');
+          document.getElementById('gallery-modal').classList.add('open');
+          refreshIcons();
+        });
+      });
+    }
+
+    document.querySelectorAll('#gallery-filters .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gallery-filters .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('gallery-modal').classList.remove('open');
+    });
+
+    document.addEventListener('DOMContentLoaded', load);
+    window.addEventListener('languageChanged', render);
+  </script>
+</body>
+</html>

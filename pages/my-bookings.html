@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Saya | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="section">
+    <div class="container dashboard-layout">
+      <aside class="dashboard-nav">
+        <a href="./my-bookings.html" class="active"><i data-lucide="calendar-check"></i><span data-i18n="nav_my_bookings">Pesanan Saya</span></a>
+        <a href="./payment.html"><i data-lucide="credit-card"></i><span data-i18n="payment_title">Pembayaran</span></a>
+        <a href="./profile.html"><i data-lucide="user"></i><span>Profil Saya</span></a>
+        <a href="./booking.html"><i data-lucide="plus-circle"></i><span data-i18n="nav_book_now">Buat Pesanan Baru</span></a>
+        <button type="button" id="cust-logout-btn"><i data-lucide="log-out"></i><span data-i18n="nav_logout">Keluar</span></button>
+      </aside>
+
+      <div>
+        <h1 style="margin-bottom:20px;" data-i18n="nav_my_bookings">Pesanan Saya</h1>
+        <div id="my-bookings-list">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module" src="../js/profile.js"></script>
+</body>
+</html>

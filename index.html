@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NUSANTARA SASAK TRAVEL AND RENTAL | Lombok Tour &amp; Vehicle Rental</title>
+  <meta name="description" content="Layanan perjalanan wisata, paket tur Lombok, rental mobil dan motor di Kuta Mandalika, Lombok Tengah.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- A. Navigation Bar -->
+  <div id="site-navbar"></div>
+
+  <main>
+    <!-- B. Hero Section -->
+    <section class="hero">
+      <img
+        id="hero-image"
+        src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=1600&q=80"
+        alt="Pantai Kuta Mandalika Lombok"
+        class="hero-bg"
+      >
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="hero_badge">Lombok, Nusa Tenggara Barat</span>
+        <h1 id="hero-headline" data-i18n="hero_title">Jelajahi Keindahan Lombok Bersama Nusantara Sasak</h1>
+        <p id="hero-subtext" data-i18n="hero_desc">Layanan perjalanan wisata terpercaya dan rental kendaraan pilihan di Kuta Mandalika, Lombok. Nikmati pengalaman liburan yang nyaman, aman, dan berkesan.</p>
+        <div class="hero-actions">
+          <a href="./pages/destinations.html" class="btn btn-accent btn-lg">
+            <i data-lucide="compass"></i>
+            <span data-i18n="hero_cta_explore">Jelajahi Lombok</span>
+          </a>
+          <a href="./pages/booking.html" class="btn btn-outline-light btn-lg">
+            <i data-lucide="calendar-check"></i>
+            <span data-i18n="hero_cta_book">Pesan Perjalanan Anda</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. About Preview -->
+    <section class="section section-white">
+      <div class="container about-split">
+        <div class="about-image">
+          <img src="https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1200&q=80" alt="Budaya Sasak Lombok">
+        </div>
+        <div>
+          <span class="section-badge" data-i18n="about_badge">Tentang Kami</span>
+          <h2 id="about-headline" data-i18n="about_title">Partner Perjalanan Lokal Anda di Pulau Lombok</h2>
+          <p id="about-subtext" style="margin-top:14px;color:var(--color-text-muted);" data-i18n="about_desc">Nusantara Sasak Travel and Rental hadir di Kuta Mandalika untuk memberikan layanan wisata, paket tur, dan penyewaan mobil serta motor dengan pelayanan ramah dan transparan.</p>
+          <ul class="check-list">
+            <li><i data-lucide="check-circle-2"></i><span data-i18n="about_point_1">Berbasis lokal di Kuta Mandalika, Lombok Tengah</span></li>
+            <li><i data-lucide="check-circle-2"></i><span data-i18n="about_point_2">Pilihan paket tur &amp; rental kendaraan fleksibel</span></li>
+            <li><i data-lucide="check-circle-2"></i><span data-i18n="about_point_3">Penjemputan bandara, hotel, atau lokasi pilihan Anda</span></li>
+          </ul>
+          <a href="./pages/about.html" class="btn btn-primary" data-i18n="about_cta">Pelajari Lebih Lanjut</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- D. Our Services -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="services_badge">Layanan Kami</span>
+          <h2 data-i18n="services_title">Solusi Lengkap Perjalanan Anda</h2>
+          <p data-i18n="services_desc">Pilih layanan yang sesuai dengan rencana liburan Anda di Lombok.</p>
+        </div>
+        <div class="grid grid-4">
+          <a href="./pages/rental.html?category=car" class="feature-card">
+            <div class="feature-icon"><i data-lucide="car"></i></div>
+            <h3 data-i18n="srv_car_title">Rental Mobil</h3>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.92rem;" data-i18n="srv_car_desc">Pilihan mobil nyaman dengan opsi lepas kunci atau dengan sopir berpengalaman.</p>
+          </a>
+          <a href="./pages/rental.html?category=motorcycle" class="feature-card">
+            <div class="feature-icon"><i data-lucide="bike"></i></div>
+            <h3 data-i18n="srv_motor_title">Rental Motor</h3>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.92rem;" data-i18n="srv_motor_desc">Motor terawat untuk menjelajahi pantai dan perbukitan Lombok dengan bebas.</p>
+          </a>
+          <a href="./pages/tour-packages.html" class="feature-card">
+            <div class="feature-icon"><i data-lucide="map"></i></div>
+            <h3 data-i18n="srv_tour_title">Paket Wisata</h3>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.92rem;" data-i18n="srv_tour_desc">Paket tur terencana ke destinasi populer seperti Mandalika, Rinjani, Gili, dan Pink Beach.</p>
+          </a>
+          <a href="./pages/booking.html?tab=custom" class="feature-card">
+            <div class="feature-icon"><i data-lucide="sliders"></i></div>
+            <h3 data-i18n="srv_custom_title">Custom Trip</h3>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.92rem;" data-i18n="srv_custom_desc">Rancang sendiri rute, durasi, dan destinasi impian Anda bersama tim kami.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Popular Destinations -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="dest_badge">Destinasi Populer</span>
+          <h2 data-i18n="dest_title">Pesona Alam &amp; Budaya Lombok</h2>
+          <p data-i18n="dest_desc">Temukan keajaiban pantai eksotis, pegunungan megah, dan tradisi Sasak yang autentik.</p>
+        </div>
+        <div id="home-destinations" class="grid grid-3">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+          <a href="./pages/destinations.html" class="btn btn-outline" data-i18n="btn_view_all">Lihat Semua</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Featured Tour Packages -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="pkg_badge">Paket Wisata Unggulan</span>
+          <h2 data-i18n="pkg_title">Pilihan Paket Perjalanan</h2>
+          <p data-i18n="pkg_desc">Harga dan ketersediaan dikonfirmasi oleh tim kami. Data contoh ditandai sebelum dikonfigurasi admin.</p>
+        </div>
+        <div id="home-packages" class="grid grid-3">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+          <a href="./pages/tour-packages.html" class="btn btn-primary" data-i18n="btn_view_all">Lihat Semua</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- G. Vehicle Rental -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="rental_badge">Rental Kendaraan</span>
+          <h2 data-i18n="rental_title">Armada Mobil &amp; Motor</h2>
+          <p data-i18n="rental_desc">Tersedia layanan dengan sopir maupun lepas kunci sesuai ketentuan.</p>
+        </div>
+        <div id="home-vehicles" class="grid grid-4">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+        <div style="text-align:center;margin-top:36px;">
+          <a href="./pages/rental.html" class="btn btn-outline" data-i18n="btn_view_all">Lihat Semua</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- H. Why Choose Us -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="why_badge">Keunggulan Kami</span>
+          <h2 data-i18n="why_title">Mengapa Memilih Nusantara Sasak</h2>
+        </div>
+        <div class="grid grid-3">
+          <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="map-pin"></i></div>
+            <h4 data-i18n="why_1_title">Pengalaman Wisata Lokal</h4>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.9rem;" data-i18n="why_1_desc">Memahami rute terbaik, budaya Sasak, dan waktu kunjungan ideal di Lombok.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="award"></i></div>
+            <h4 data-i18n="why_2_title">Pelayanan Profesional</h4>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.9rem;" data-i18n="why_2_desc">Tim yang responsif, ramah, dan siap membantu kebutuhan perjalanan Anda.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="route"></i></div>
+            <h4 data-i18n="why_3_title">Opsi Perjalanan Fleksibel</h4>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.9rem;" data-i18n="why_3_desc">Tersedia paket siap pakai, sewa kendaraan, hingga rencana perjalanan khusus.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="headphones"></i></div>
+            <h4 data-i18n="why_4_title">Dukungan Pelanggan Ramah</h4>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.9rem;" data-i18n="why_4_desc">Komunikasi mudah melalui WhatsApp sebelum dan selama perjalanan Anda.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="wallet"></i></div>
+            <h4 data-i18n="why_5_title">Harga Jelas &amp; Transparan</h4>
+            <p style="margin-top:8px;color:var(--color-text-muted);font-size:0.9rem;" data-i18n="why_5_desc">Rincian biaya disampaikan dengan jelas tanpa biaya tersembunyi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- I. Gallery Preview -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="gal_badge">Galeri Perjalanan</span>
+          <h2 data-i18n="gal_title">Momen Indah di Lombok</h2>
+        </div>
+        <div id="home-gallery" class="grid grid-4"></div>
+        <div style="text-align:center;margin-top:32px;">
+          <a href="./pages/gallery.html" class="btn btn-outline" data-i18n="btn_view_all">Lihat Semua</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- J. Testimonials -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="testi_badge">Testimoni</span>
+          <h2 data-i18n="testi_title">Cerita dari Pelanggan Kami</h2>
+        </div>
+        <div id="home-testimonials" class="grid grid-3"></div>
+        <div style="text-align:center;margin-top:32px;">
+          <a href="./pages/testimonials.html" class="btn btn-outline" data-i18n="btn_view_all">Lihat Semua</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- K. Contact Section -->
+    <section class="section section-white">
+      <div class="container">
+        <div class="feature-card" style="background:linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));color:#FFFFFF;padding:48px 32px;text-align:center;">
+          <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="contact_badge">Hubungi Kami</span>
+          <h2 style="color:#FFFFFF;margin-bottom:12px;" data-i18n="contact_title">Siap Merencanakan Perjalanan Anda?</h2>
+          <p style="color:rgba(255,255,255,0.85);max-width:580px;margin:0 auto 28px;" data-i18n="contact_desc">Hubungi tim kami di Kuta Mandalika melalui WhatsApp atau formulir kontak.</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
+            <a href="https://wa.me/6287830371966?text=Halo%20Nusantara%20Sasak%20Travel%20and%20Rental%2C%20saya%20ingin%20bertanya%20mengenai%20layanan%20wisata%20dan%20rental%20yang%20tersedia." target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">
+              <i data-lucide="message-circle"></i>
+              <span data-i18n="btn_whatsapp">Chat WhatsApp</span>
+            </a>
+            <a href="./pages/contact.html" class="btn btn-outline-light btn-lg" data-i18n="nav_contact">Kontak</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- L. Footer -->
+  <div id="site-footer"></div>
+
+  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookings | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <div class="filter-bar">
+        <input type="search" id="filter-search" class="form-control" placeholder="Cari kode / nama / layanan...">
+        <select id="filter-service" class="form-control">
+          <option value="all">Semua Layanan</option>
+          <option value="tour">Tour Package</option>
+          <option value="rental">Vehicle Rental</option>
+        </select>
+        <select id="filter-status" class="form-control">
+          <option value="all">Semua Status</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <input type="date" id="filter-date" class="form-control">
+      </div>
+
+      <section class="admin-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Kode</th><th>Pelanggan</th><th>Layanan</th><th>Tanggal</th><th>Harga &amp; Skema</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="bookings-tbody"><tr><td colspan="7">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="booking-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Kelola Booking: <span id="edit-booking-code"></span></h3>
+        <button type="button" id="close-booking-modal" class="modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="edit-booking-form">
+        <input type="hidden" id="edit-booking-id">
+        <div class="form-group">
+          <label class="form-label">Status Pesanan</label>
+          <select id="edit-status" class="form-control">
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed (Disetujui)</option>
+            <option value="Completed">Completed (Selesai)</option>
+            <option value="Rejected">Rejected (Ditolak)</option>
+            <option value="Cancelled">Cancelled (Dibatalkan)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Harga (IDR)</label>
+          <input type="number" id="edit-price" class="form-control" min="0" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Jenis Pembayaran</label>
+            <select id="edit-payment-type" class="form-control">
+              <option value="Full">Full Payment (100%)</option>
+              <option value="DP">Down Payment (DP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Persentase DP (%)</label>
+            <input type="number" id="edit-dp-pct" class="form-control" min="10" max="90" value="50">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="../js/admin/bookings.js"></script>
+</body>
+</html>

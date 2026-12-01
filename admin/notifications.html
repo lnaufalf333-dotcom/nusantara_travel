@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <div class="admin-panel-header"><h3>Pusat Notifikasi</h3></div>
+        <div id="notif-list">Memuat...</div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
+    import { showToast } from '../js/main.js';
+    import { collection, getDocs, doc, updateDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    async function load() {
+      const snap = await getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(50)));
+      const host = document.getElementById('notif-list');
+      if (snap.empty) {
+        host.innerHTML = `<p style="color:var(--color-text-muted);">Belum ada notifikasi.</p>`;
+        return;
+      }
+      host.innerHTML = snap.docs.map((d) => {
+        const n = d.data();
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--color-surface-alt);background:${n.read ? '#FFF' : '#FAF8F5'};">
+            <div>
+              <strong>${n.title || 'Notifikasi'}</strong>
+              <p style="font-size:0.9rem;color:var(--color-text-muted);">${n.message || ''}</p>
+            </div>
+            ${!n.read ? `<button type="button" class="btn btn-outline btn-sm read-btn" data-id="${d.id}">Tandai Dibaca</button>` : '<span class="badge badge-neutral">Dibaca</span>'}
+          </div>
+        `;
+      }).join('');
+
+      host.querySelectorAll('.read-btn').forEach((b) => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'notifications', b.dataset.id), { read: true });
+        showToast('Notifikasi ditandai sudah dibaca.', 'success');
+        load();
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAdminShell('notifications', 'Notifications');
+      if (!isFirebaseConfigured()) return;
+      if (!(await requireAdmin())) return;
+      await load();
+    });
+  </script>
+</body>
+</html>

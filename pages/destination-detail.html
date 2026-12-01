@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Destinasi | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+  <main class="section">
+    <div class="container" id="dest-detail-container">
+      <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { getLang, pickLocalized, t } from '../js/language.js';
+    import { sampleDestinations, FALLBACK_IMAGE } from '../js/sample-data.js';
+    import { refreshIcons } from '../js/main.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    let item = null;
+
+    async function load() {
+      if (isFirebaseConfigured() && db && id) {
+        try {
+          const snap = await getDoc(doc(db, 'destinations', id));
+          if (snap.exists()) item = { id: snap.id, ...snap.data() };
+        } catch (err) {
+          console.warn(err.message);
+        }
+      }
+      if (!item) item = sampleDestinations.find((d) => d.id === id) || sampleDestinations[0];
+      render();
+    }
+
+    function render() {
+      const host = document.getElementById('dest-detail-container');
+      if (!item) {
+        host.innerHTML = `<div class="state-box">${t('empty_data')}</div>`;
+        return;
+      }
+      const highlights = getLang() === 'en' ? (item.highlights_en || item.highlights_id || []) : (item.highlights_id || []);
+      host.innerHTML = `
+        <div style="margin-bottom:20px;">
+          <a href="./destinations.html" class="btn btn-outline btn-sm">&larr; ${t('nav_destinations')}</a>
+        </div>
+        <div class="about-split">
+          <div class="about-image">
+            <img src="${item.image || FALLBACK_IMAGE}" alt="${pickLocalized(item, 'name')}" onerror="this.src='${FALLBACK_IMAGE}'">
+          </div>
+          <div>
+            <span class="section-badge">${item.region || 'Lombok'}</span>
+            ${item.isSample ? `<span class="badge badge-warning">${t('sample_tag')}</span>` : ''}
+            <h1 style="margin-top:8px;">${pickLocalized(item, 'name')}</h1>
+            <p style="margin-top:16px;color:var(--color-text-muted);">${pickLocalized(item, 'description')}</p>
+            ${highlights.length ? `
+              <ul class="check-list">
+                ${highlights.map((h) => `<li><i data-lucide="check-circle-2"></i><span>${h}</span></li>`).join('')}
+              </ul>
+            ` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;">
+              <a href="./tour-packages.html" class="btn btn-primary" data-i18n="nav_packages">${t('nav_packages')}</a>
+              <a href="./booking.html?tab=custom" class="btn btn-accent">Custom Trip</a>
+            </div>
+          </div>
+        </div>
+      `;
+      refreshIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', load);
+    window.addEventListener('languageChanged', render);
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testimonials | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <div class="admin-panel-header"><h3>Moderasi Testimoni Pelanggan</h3></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Pelanggan</th><th>Rating</th><th>Ulasan</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="testi-tbody"><tr><td colspan="5">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
+    import { showToast } from '../js/main.js';
+    import { collection, getDocs, doc, updateDoc, deleteDoc, query, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    async function load() {
+      const snap = await getDocs(query(collection(db, 'testimonials'), limit(100)));
+      const tbody = document.getElementById('testi-tbody');
+      tbody.innerHTML = snap.empty
+        ? `<tr><td colspan="5">Belum ada testimoni masuk.</td></tr>`
+        : snap.docs.map((d) => {
+            const t = d.data();
+            return `
+              <tr>
+                <td><strong>${t.customerName}</strong></td>
+                <td>${t.rating || 5} ★</td>
+                <td>${t.message}</td>
+                <td><span class="badge ${t.approved ? 'badge-success' : 'badge-warning'}">${t.approved ? 'Published' : 'Pending'}</span></td>
+                <td style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm approve-btn" data-id="${d.id}" data-val="${!t.approved}">${t.approved ? 'Sembunyikan' : 'Setujui'}</button>
+                  <button type="button" class="btn btn-danger btn-sm del-btn" data-id="${d.id}">Hapus</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      tbody.querySelectorAll('.approve-btn').forEach((b) => b.addEventListener('click', async () => {
+        await updateDoc(doc(db, 'testimonials', b.dataset.id), { approved: b.dataset.val === 'true', updatedAt: serverTimestamp() });
+        showToast('Status testimoni diperbarui.', 'success');
+        load();
+      }));
+      tbody.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', async () => {
+        await deleteDoc(doc(db, 'testimonials', b.dataset.id));
+        showToast('Testimoni dihapus.', 'success');
+        load();
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAdminShell('testimonials', 'Testimonials Moderation');
+      if (!isFirebaseConfigured()) return;
+      if (!(await requireAdmin())) return;
+      await load();
+    });
+  </script>
+</body>
+</html>

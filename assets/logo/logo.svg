@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Nusantara Sasak Travel and Rental Logo">
+  <rect width="64" height="64" rx="14" fill="#1B4332"/>
+  <circle cx="32" cy="32" r="24" stroke="#C89B3C" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <!-- Stylized Rinjani Peak & Sasak Roof -->
+  <path d="M14 44L27 22L35 34L41 26L50 44H14Z" fill="#2D6A4F" stroke="#E9DFCE" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Sun / Gold Accent -->
+  <circle cx="42" cy="19" r="4" fill="#C89B3C"/>
+  <!-- Ocean Wave -->
+  <path d="M16 48C21 45 26 45 32 48C38 51 43 51 48 48" stroke="#C89B3C" stroke-width="2" stroke-linecap="round"/>
+</svg>

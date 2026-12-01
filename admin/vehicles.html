@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicles | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <div class="admin-panel-header">
+          <h3>Daftar Armada Kendaraan</h3>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="seed-veh-btn" class="btn btn-outline btn-sm">Impor Data Awal</button>
+            <button type="button" id="add-veh-btn" class="btn btn-primary btn-sm">+ Tambah Kendaraan</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Nama</th><th>Kategori</th><th>Kapasitas</th><th>Harga / Hari</th><th>Ketersediaan</th><th>Aksi</th></tr></thead>
+            <tbody id="vehicles-tbody"><tr><td colspan="6">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="veh-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Form Kendaraan</h3>
+        <button type="button" id="close-veh-modal" class="modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="veh-form">
+        <input type="hidden" id="veh-id">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nama Kendaraan</label><input type="text" id="veh-name" class="form-control" required></div>
+          <div class="form-group">
+            <label class="form-label">Kategori</label>
+            <select id="veh-cat" class="form-control">
+              <option value="car">Mobil / Car</option>
+              <option value="motorcycle">Motor / Motorcycle</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Kapasitas</label><input type="number" id="veh-cap" class="form-control" min="1" value="4"></div>
+          <div class="form-group"><label class="form-label">Transmisi</label><input type="text" id="veh-trans" class="form-control" value="Automatic"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Harga per Hari (IDR)</label><input type="number" id="veh-price" class="form-control" min="0" required></div>
+          <div class="form-group"><label class="form-label">URL Foto</label><input type="url" id="veh-image-url" class="form-control"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Atau Unggah Foto</label><input type="file" id="veh-image-file" class="form-control" accept="image/*"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Deskripsi (ID)</label><textarea id="veh-desc-id" class="form-control"></textarea></div>
+          <div class="form-group"><label class="form-label">Description (EN)</label><textarea id="veh-desc-en" class="form-control"></textarea></div>
+        </div>
+        <div style="display:flex;gap:16px;margin-bottom:14px;">
+          <label><input type="checkbox" id="veh-driver" checked> Dengan Sopir</label>
+          <label><input type="checkbox" id="veh-self"> Lepas Kunci</label>
+          <label><input type="checkbox" id="veh-avail" checked> Tersedia</label>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Kendaraan</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="../js/admin/vehicles.js"></script>
+</body>
+</html>

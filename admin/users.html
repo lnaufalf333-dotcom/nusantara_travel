@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <div class="notice-box" style="margin-bottom:20px;">
+        <strong>Keamanan Akun:</strong> Penghapusan permanen akun Firebase Authentication harus dilakukan melalui Cloud Function (Admin SDK) di <code>firebase/functions/index.js</code>, bukan dari frontend.
+      </div>
+      <section class="admin-panel">
+        <div class="admin-panel-header">
+          <h3>Daftar Pelanggan</h3>
+          <input type="search" id="user-search" class="form-control" style="max-width:280px;" placeholder="Cari nama atau email...">
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Nama</th><th>Email</th><th>Telepon</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="users-tbody"><tr><td colspan="6">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../js/admin/users.js"></script>
+</body>
+</html>

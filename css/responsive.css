@@ -1,0 +1,59 @@
+/* ==========================================================================
+   NUSANTARA SASAK TRAVEL AND RENTAL - Responsive Breakpoints (Mobile-First)
+   ========================================================================== */
+
+/* Tablet (>= 640px) */
+@media (min-width: 640px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+
+  .filter-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+/* Laptop (>= 960px) */
+@media (min-width: 960px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .about-split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-bar {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  }
+}
+
+/* Desktop Navbar (>= 1120px) */
+@media (min-width: 1120px) {
+  .nav-links {
+    display: flex;
+  }
+
+  .nav-auth-btn,
+  .nav-book-btn {
+    display: inline-flex;
+  }
+
+  .hamburger-btn,
+  .mobile-menu {
+    display: none !important;
+  }
+}

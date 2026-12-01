@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destinations | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <div class="admin-panel-header">
+          <h3 id="dest-form-title">Tambah / Edit Destinasi</h3>
+          <button type="button" id="seed-dest-btn" class="btn btn-outline btn-sm">Impor Data Awal</button>
+        </div>
+        <form id="dest-form">
+          <input type="hidden" id="dest-id">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Nama (ID)</label><input type="text" id="dest-name-id" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Name (EN)</label><input type="text" id="dest-name-en" class="form-control" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Wilayah / Region</label><input type="text" id="dest-region" class="form-control" placeholder="Lombok Tengah" required></div>
+            <div class="form-group"><label class="form-label">URL Gambar</label><input type="url" id="dest-image" class="form-control" required></div>
+          </div>
+          <div class="form-group"><label class="form-label">Atau Unggah Gambar</label><input type="file" id="dest-image-file" class="form-control" accept="image/*"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Deskripsi (ID)</label><textarea id="dest-desc-id" class="form-control" required></textarea></div>
+            <div class="form-group"><label class="form-label">Description (EN)</label><textarea id="dest-desc-en" class="form-control" required></textarea></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">Simpan Destinasi</button>
+            <button type="button" id="dest-cancel-btn" class="btn btn-outline" style="display:none;">Batal Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel">
+        <h3 style="margin-bottom:14px;">Daftar Destinasi</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Nama</th><th>Wilayah</th><th>Aksi</th></tr></thead>
+            <tbody id="dest-tbody"><tr><td colspan="3">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { db, storage, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
+    import { sampleDestinations } from '../js/sample-data.js';
+    import { showToast } from '../js/main.js';
+    import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+    import { ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js';
+
+    let items = [];
+
+    function resetForm() {
+      document.getElementById('dest-form').reset();
+      document.getElementById('dest-id').value = '';
+      document.getElementById('dest-cancel-btn').style.display = 'none';
+    }
+
+    async function load() {
+      const snap = await getDocs(query(collection(db, 'destinations'), limit(50)));
+      items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const tbody = document.getElementById('dest-tbody');
+      tbody.innerHTML = items.length
+        ? items.map((item) => `
+            <tr>
+              <td><strong>${item.name_id}</strong><br><small>${item.name_en || ''}</small></td>
+              <td>${item.region}</td>
+              <td style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm edit-btn" data-id="${item.id}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm del-btn" data-id="${item.id}">Hapus</button>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3">Belum ada destinasi di Firestore. Klik <strong>Impor Data Awal</strong> di atas untuk memuat data awal lalu edit sesuai kebutuhan.</td></tr>`;
+
+      tbody.querySelectorAll('.edit-btn').forEach((b) => b.addEventListener('click', () => {
+        const item = items.find((i) => i.id === b.dataset.id);
+        if (!item) return;
+        document.getElementById('dest-id').value = item.id;
+        document.getElementById('dest-name-id').value = item.name_id || '';
+        document.getElementById('dest-name-en').value = item.name_en || '';
+        document.getElementById('dest-region').value = item.region || '';
+        document.getElementById('dest-image').value = item.image || '';
+        document.getElementById('dest-desc-id').value = item.description_id || '';
+        document.getElementById('dest-desc-en').value = item.description_en || '';
+        document.getElementById('dest-cancel-btn').style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+
+      tbody.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Hapus destinasi ini?')) return;
+        await deleteDoc(doc(db, 'destinations', b.dataset.id));
+        showToast('Destinasi dihapus.', 'success');
+        load();
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAdminShell('destinations', 'Destinations Management');
+      if (!isFirebaseConfigured()) return;
+      if (!(await requireAdmin())) return;
+      await load();
+
+      document.getElementById('dest-cancel-btn').addEventListener('click', resetForm);
+
+      document.getElementById('seed-dest-btn').addEventListener('click', async () => {
+        if (items.length && !confirm('Sudah ada data di Firestore. Tetap tambahkan data awal?')) return;
+        for (const d of sampleDestinations) {
+          const { id, isSample, ...rest } = d;
+          await addDoc(collection(db, 'destinations'), { ...rest, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+        }
+        showToast('Data awal destinasi berhasil diimpor. Silakan edit sesuai kebutuhan.', 'success');
+        load();
+      });
+
+      document.getElementById('dest-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('dest-id').value;
+        let imageUrl = document.getElementById('dest-image').value.trim();
+        const file = document.getElementById('dest-image-file').files[0];
+
+        try {
+          if (file) {
+            const sRef = ref(storage, `destinations/${Date.now()}_${file.name}`);
+            await uploadBytes(sRef, file);
+            imageUrl = await getDownloadURL(sRef);
+          }
+
+          const data = {
+            name_id: document.getElementById('dest-name-id').value.trim(),
+            name_en: document.getElementById('dest-name-en').value.trim(),
+            region: document.getElementById('dest-region').value.trim(),
+            image: imageUrl,
+            description_id: document.getElementById('dest-desc-id').value.trim(),
+            description_en: document.getElementById('dest-desc-en').value.trim(),
+            updatedAt: serverTimestamp()
+          };
+
+          if (id) {
+            await updateDoc(doc(db, 'destinations', id), data);
+          } else {
+            await addDoc(collection(db, 'destinations'), { ...data, createdAt: serverTimestamp() });
+          }
+          resetForm();
+          showToast('Destinasi disimpan.', 'success');
+          load();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

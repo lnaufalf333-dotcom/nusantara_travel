@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Booking</div><div class="stat-value" id="stat-total-bookings">0</div></div>
+        <div class="stat-card"><div class="stat-label">Booking Pending</div><div class="stat-value" id="stat-pending-bookings">0</div></div>
+        <div class="stat-card"><div class="stat-label">Booking Confirmed</div><div class="stat-value" id="stat-confirmed-bookings">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Pelanggan</div><div class="stat-value" id="stat-total-users">0</div></div>
+        <div class="stat-card"><div class="stat-label">Pembayaran Terverifikasi</div><div class="stat-value" id="stat-total-payments">Rp 0</div></div>
+      </div>
+
+      <div class="grid grid-2">
+        <section class="admin-panel">
+          <div class="admin-panel-header">
+            <h3>Booking Terbaru</h3>
+            <a href="./bookings.html" class="btn btn-outline btn-sm">Lihat Semua</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Kode</th><th>Pelanggan</th><th>Layanan</th><th>Total</th><th>Status</th></tr></thead>
+              <tbody id="recent-bookings-body"><tr><td colspan="5">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-panel">
+          <div class="admin-panel-header">
+            <h3>Notifikasi Terbaru</h3>
+            <a href="./notifications.html" class="btn btn-outline btn-sm">Semua Notifikasi</a>
+          </div>
+          <div id="recent-notifications">Memuat...</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../js/admin/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Trips | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/booking.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+  <div id="admin-sidebar-host"></div>
+  <div class="admin-main">
+    <div id="admin-topbar-host"></div>
+    <main class="admin-content">
+      <section class="admin-panel">
+        <div class="admin-panel-header"><h3>Permintaan Custom Trip</h3></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Kode</th><th>Pelanggan</th><th>Destinasi &amp; Durasi</th><th>Tanggal</th><th>Penawaran Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="custom-tbody"><tr><td colspan="7">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
+    import { formatCurrency } from '../language.js';
+    import { showToast, buildWhatsAppUrl } from '../js/main.js';
+    import { collection, getDocs, doc, updateDoc, query, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    async function load() {
+      const snap = await getDocs(query(collection(db, 'custom_trips'), limit(100)));
+      const tbody = document.getElementById('custom-tbody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="7">Belum ada permintaan custom trip.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.map((d) => {
+        const c = d.data();
+        return `
+          <tr>
+            <td><strong>${c.bookingCode || d.id.slice(0, 8)}</strong></td>
+            <td>${c.customerName}<br><small>${c.phone || c.customerEmail || ''}</small></td>
+            <td>${c.destinations}<br><small>${c.duration} (${c.participants} pax)</small></td>
+            <td>${c.travelDate}</td>
+            <td><input type="number" class="form-control quote-input" data-id="${d.id}" value="${c.totalPrice || 0}" style="width:130px;"></td>
+            <td>
+              <select class="form-control status-select" data-id="${d.id}">
+                <option value="Pending" ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Quoted" ${c.status === 'Quoted' ? 'selected' : ''}>Quoted (Penawaran Dikirim)</option>
+                <option value="Confirmed" ${c.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="Completed" ${c.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Cancelled" ${c.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </td>
+            <td style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm save-custom-btn" data-id="${d.id}">Simpan</button>
+              <a href="${buildWhatsAppUrl(`Halo ${c.customerName}, penawaran Custom Trip ${c.bookingCode} sudah siap.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.save-custom-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const price = Number(tbody.querySelector(`.quote-input[data-id="${id}"]`).value || 0);
+          const status = tbody.querySelector(`.status-select[data-id="${id}"]`).value;
+          await updateDoc(doc(db, 'custom_trips', id), {
+            totalPrice: price,
+            status,
+            updatedAt: serverTimestamp()
+          });
+          showToast('Penawaran custom trip diperbarui.', 'success');
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initAdminShell('custom-trips', 'Custom Trip Requests');
+      if (!isFirebaseConfigured()) return;
+      if (!(await requireAdmin())) return;
+      await load();
+    });
+  </script>
+</body>
+</html>

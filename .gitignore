@@ -1,0 +1,5 @@
+# Ignore Firebase Admin SDK secret keys and local dependencies
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+.env
+node_modules/

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testimoni | NUSANTARA SASAK TRAVEL AND RENTAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <header class="page-header">
+    <div class="container">
+      <span class="section-badge" style="background:rgba(200,155,60,0.25);color:#F3D27A;" data-i18n="testi_badge">Testimoni</span>
+      <h1 data-i18n="testi_title">Cerita dari Pelanggan Kami</h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div id="testimonials-grid" class="grid grid-3" style="margin-bottom:48px;">
+          <div class="state-box"><div class="spinner"></div><span data-i18n="loading">Memuat data...</span></div>
+        </div>
+
+        <div class="feature-card" style="max-width:640px;margin:0 auto;">
+          <h3>Kirim Ulasan / Submit Review</h3>
+          <p style="color:var(--color-text-muted);font-size:0.9rem;margin:6px 0 18px;">Ulasan pelanggan yang sudah login akan ditinjau oleh admin sebelum ditampilkan.</p>
+          <form id="review-form">
+            <div class="form-group">
+              <label class="form-label" data-i18n="name_label">Nama Lengkap</label>
+              <input type="text" id="rev-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rating</label>
+              <select id="rev-rating" class="form-control">
+                <option value="5">5 - Sangat Baik / Excellent</option>
+                <option value="4">4 - Baik / Good</option>
+                <option value="3">3 - Cukup / Fair</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ulasan Anda / Your Review</label>
+              <textarea id="rev-message" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Kirim Ulasan / Submit</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { auth, db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { showToast } from '../js/main.js';
+    import { t } from '../js/language.js';
+    import {
+      collection,
+      getDocs,
+      addDoc,
+      query,
+      where,
+      limit,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    async function loadTestimonials() {
+      const host = document.getElementById('testimonials-grid');
+      if (!isFirebaseConfigured() || !db) {
+        host.innerHTML = `<div class="state-box" style="grid-column:1 / -1;">Belum ada testimoni. Testimoni asli pelanggan akan tampil setelah Firebase terhubung dan disetujui admin.</div>`;
+        return;
+      }
+      try {
+        const q = query(collection(db, 'testimonials'), where('approved', '==', true), limit(24));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          host.innerHTML = `<div class="state-box" style="grid-column:1 / -1;">${t('empty_data')}</div>`;
+          return;
+        }
+        host.innerHTML = snap.docs.map((d) => {
+          const item = d.data();
+          return `
+            <article class="feature-card">
+              <div style="color:var(--color-accent);margin-bottom:10px;">${'★'.repeat(item.rating || 5)}</div>
+              <p style="font-style:italic;color:var(--color-text-muted);margin-bottom:14px;">"${item.message}"</p>
+              <strong>${item.customerName}</strong>
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        host.innerHTML = `<div class="state-box" style="grid-column:1 / -1;">${t('error_generic')}</div>`;
+      }
+    }
+
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isFirebaseConfigured() || !db || !auth) {
+        showToast('Firebase belum dikonfigurasi.', 'warning');
+        return;
+      }
+      if (!auth.currentUser) {
+        showToast('Silakan login terlebih dahulu untuk mengirim ulasan.', 'warning');
+        window.location.href = './login.html';
+        return;
+      }
+      try {
+        const customerName = document.getElementById('rev-name').value.trim();
+        const rating = Number(document.getElementById('rev-rating').value);
+        const message = document.getElementById('rev-message').value.trim();
+        await addDoc(collection(db, 'testimonials'), {
+          uid: auth.currentUser.uid,
+          customerName,
+          rating,
+          message,
+          approved: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await addDoc(collection(db, 'notifications'), {
+          type: 'new_review',
+          title: 'Ulasan Baru',
+          message: `Ulasan baru dari ${customerName} menunggu persetujuan.`,
+          read: false,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Terima kasih! Ulasan Anda sedang menunggu moderasi admin.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadTestimonials);
+  </script>
+</body>
+</html>
