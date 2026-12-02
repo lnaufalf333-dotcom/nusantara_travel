@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/booking.css">
   <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/responsive.css">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="admin-body">
@@ -31,56 +32,83 @@
   <script type="module">
     import { db, isFirebaseConfigured } from '../js/firebase-config.js';
     import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
-    import { formatCurrency } from '../language.js';
-    import { showToast, buildWhatsAppUrl } from '../js/main.js';
-    import { collection, getDocs, doc, updateDoc, query, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+    import { showToast, buildWhatsAppUrl, escapeHtml } from '../js/main.js';
+    import { collection, getDocs, doc, updateDoc, deleteDoc, query, limit, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
     async function load() {
-      const snap = await getDocs(query(collection(db, 'custom_trips'), limit(100)));
       const tbody = document.getElementById('custom-tbody');
-      if (snap.empty) {
-        tbody.innerHTML = `<tr><td colspan="7">Belum ada permintaan custom trip.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = snap.docs.map((d) => {
-        const c = d.data();
-        return `
-          <tr>
-            <td><strong>${c.bookingCode || d.id.slice(0, 8)}</strong></td>
-            <td>${c.customerName}<br><small>${c.phone || c.customerEmail || ''}</small></td>
-            <td>${c.destinations}<br><small>${c.duration} (${c.participants} pax)</small></td>
-            <td>${c.travelDate}</td>
-            <td><input type="number" class="form-control quote-input" data-id="${d.id}" value="${c.totalPrice || 0}" style="width:130px;"></td>
-            <td>
-              <select class="form-control status-select" data-id="${d.id}">
-                <option value="Pending" ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                <option value="Quoted" ${c.status === 'Quoted' ? 'selected' : ''}>Quoted (Penawaran Dikirim)</option>
-                <option value="Confirmed" ${c.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
-                <option value="Completed" ${c.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                <option value="Cancelled" ${c.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
-              </select>
-            </td>
-            <td style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-primary btn-sm save-custom-btn" data-id="${d.id}">Simpan</button>
-              <a href="${buildWhatsAppUrl(`Halo ${c.customerName}, penawaran Custom Trip ${c.bookingCode} sudah siap.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      try {
+        const snap = await getDocs(query(collection(db, 'custom_trips'), limit(100)));
+        if (snap.empty) {
+          tbody.innerHTML = `<tr><td colspan="7">Belum ada permintaan custom trip.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = snap.docs.map((d) => {
+          const c = d.data() || {};
+          const waHref = c.phone
+            ? buildWhatsAppUrl(
+                `Halo ${c.customerName || 'Pelanggan'}, kami dari Admin Nusantara Sasak Travel and Rental terkait permintaan Custom Trip ${c.bookingCode || ''}.`,
+                c.phone
+              )
+            : '';
+          return `
+            <tr>
+              <td><strong>${escapeHtml(c.bookingCode || d.id.slice(0, 8))}</strong></td>
+              <td>${escapeHtml(c.customerName || '-')}<br><small>${escapeHtml(c.phone || c.customerEmail || '')}</small></td>
+              <td>${escapeHtml(c.destinations || '-')}<br><small>${escapeHtml(c.duration || '-')} (${Number(c.participants || 1)} pax)</small></td>
+              <td>${escapeHtml(c.travelDate || '-')}</td>
+              <td><input type="number" class="form-control quote-input" data-id="${d.id}" value="${Number(c.totalPrice || 0)}" min="0" style="width:130px;"></td>
+              <td>
+                <select class="form-control status-select" data-id="${d.id}">
+                  <option value="Pending" ${c.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Quoted" ${c.status === 'Quoted' ? 'selected' : ''}>Quoted (Penawaran Dikirim)</option>
+                  <option value="Confirmed" ${c.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                  <option value="Completed" ${c.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Cancelled" ${c.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                </select>
+              </td>
+              <td style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm save-custom-btn" data-id="${d.id}">Simpan</button>
+                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>` : ''}
+                <button type="button" class="btn btn-danger btn-sm del-custom-btn" data-id="${d.id}">Hapus</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
-      tbody.querySelectorAll('.save-custom-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.id;
-          const price = Number(tbody.querySelector(`.quote-input[data-id="${id}"]`).value || 0);
-          const status = tbody.querySelector(`.status-select[data-id="${id}"]`).value;
-          await updateDoc(doc(db, 'custom_trips', id), {
-            totalPrice: price,
-            status,
-            updatedAt: serverTimestamp()
+        tbody.querySelectorAll('.save-custom-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              const id = btn.dataset.id;
+              const price = Number(tbody.querySelector(`.quote-input[data-id="${id}"]`).value || 0);
+              const status = tbody.querySelector(`.status-select[data-id="${id}"]`).value;
+              await updateDoc(doc(db, 'custom_trips', id), {
+                totalPrice: price,
+                status,
+                updatedAt: serverTimestamp()
+              });
+              showToast('Penawaran custom trip diperbarui.', 'success');
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
           });
-          showToast('Penawaran custom trip diperbarui.', 'success');
         });
-      });
+
+        tbody.querySelectorAll('.del-custom-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            if (!confirm('Hapus permintaan custom trip ini?')) return;
+            try {
+              await deleteDoc(doc(db, 'custom_trips', btn.dataset.id));
+              showToast('Custom trip dihapus.', 'success');
+              await load();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7">Gagal memuat data: ${escapeHtml(err.message)}</td></tr>`;
+      }
     }
 
     document.addEventListener('DOMContentLoaded', async () => {

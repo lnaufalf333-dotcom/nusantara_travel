@@ -5,7 +5,7 @@
 import { auth, db, isFirebaseConfigured } from './firebase-config.js';
 import { requireAuth, logoutUser } from './auth.js';
 import { formatCurrency, t } from './language.js';
-import { showToast, buildWhatsAppUrl, refreshIcons } from './main.js';
+import { showToast, buildWhatsAppUrl, refreshIcons, escapeHtml } from './main.js';
 import {
   doc,
   getDoc,
@@ -90,7 +90,8 @@ async function initMyBookings() {
                 <td style="display:flex;flex-wrap:wrap;gap:6px;">
                   <a href="./payment.html?id=${encodeURIComponent(item.id)}&col=${item.col}" class="btn btn-primary btn-sm">Bayar / Bukti</a>
                   <a href="${buildWhatsAppUrl(`Halo Admin, saya ingin menanyakan pesanan ${item.bookingCode || item.id}`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>
-                  ${['Pending', 'Confirmed'].includes(item.status) ? `<button type="button" class="btn btn-outline btn-sm cancel-req-btn" data-id="${item.id}" data-col="${item.col}" data-code="${item.bookingCode}">Batal</button>` : ''}
+                  ${['Pending', 'Confirmed'].includes(item.status) ? `<button type="button" class="btn btn-outline btn-sm cancel-req-btn" data-id="${item.id}" data-col="${item.col}" data-code="${escapeHtml(item.bookingCode || item.id)}">Batal</button>` : ''}
+                  ${item.status === 'Completed' ? `<button type="button" class="btn btn-accent btn-sm review-btn" data-id="${item.id}" data-name="${escapeHtml(item.customerName || user.displayName || '')}">Beri Ulasan</button>` : ''}
                 </td>
               </tr>
             `).join('')}
@@ -119,6 +120,54 @@ async function initMyBookings() {
           showToast(err.message, 'error');
         }
       });
+    });
+
+    host.querySelectorAll('.review-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('rev-booking-id').value = btn.dataset.id;
+        document.getElementById('rev-cust-name').value = btn.dataset.name || user.displayName || '';
+        document.getElementById('review-modal').classList.add('open');
+      });
+    });
+
+    document.getElementById('close-review-modal')?.addEventListener('click', () => {
+      document.getElementById('review-modal').classList.remove('open');
+    });
+
+    document.getElementById('booking-review-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const customerName = document.getElementById('rev-cust-name').value.trim();
+        const rating = Number(document.getElementById('rev-cust-rating').value || 5);
+        const message = document.getElementById('rev-cust-msg').value.trim();
+        const bookingId = document.getElementById('rev-booking-id').value;
+
+        await addDoc(collection(db, 'testimonials'), {
+          uid: user.uid,
+          bookingId,
+          customerName,
+          rating,
+          message,
+          approved: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        try {
+          await addDoc(collection(db, 'notifications'), {
+            type: 'new_review',
+            title: 'Ulasan Baru',
+            message: `Ulasan baru dari ${customerName} (${rating}★) menunggu persetujuan.`,
+            read: false,
+            createdAt: serverTimestamp()
+          });
+        } catch (_) {}
+
+        document.getElementById('review-modal').classList.remove('open');
+        e.target.reset();
+        showToast('Terima kasih! Ulasan Anda sedang menunggu moderasi admin.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     });
 
     refreshIcons();

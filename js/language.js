@@ -334,6 +334,16 @@ export function formatCurrency(amount) {
   }).format(num);
 }
 
+export function formatRupiah(amount) {
+  const num = Number(amount);
+  const safe = isNaN(num) ? 0 : num;
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0
+  }).format(safe);
+}
+
 export function pickLocalized(obj, fieldBase) {
   if (!obj) return '';
   const lang = getLang();

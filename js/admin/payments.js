@@ -4,8 +4,8 @@
 
 import { db, isFirebaseConfigured } from '../firebase-config.js';
 import { requireAdmin, initAdminShell } from './admin-auth.js';
-import { formatCurrency } from '../language.js';
-import { showToast } from '../main.js';
+import { formatRupiah } from '../language.js';
+import { showToast, escapeHtml } from '../main.js';
 import {
   collection,
   getDocs,
@@ -27,17 +27,20 @@ async function loadPayments() {
 
   tbody.innerHTML = snap.docs.map((d) => {
     const p = d.data();
+    const proofCell = p.proofUrl
+      ? `<a href="${escapeHtml(p.proofUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Lihat Bukti</a>`
+      : `<small>${escapeHtml(p.paymentMethod || 'Bayar Langsung')}</small>`;
     return `
       <tr>
-        <td><strong>${p.bookingCode || '-'}</strong></td>
-        <td>${p.senderName || '-'}</td>
-        <td>${formatCurrency(p.amount)}</td>
-        <td><a href="${p.proofUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Lihat Bukti</a></td>
-        <td><span class="badge badge-info">${p.status}</span></td>
+        <td><strong>${escapeHtml(p.bookingCode || '-')}</strong><br><small>${escapeHtml(p.paymentMethod || 'Transfer Bank')}</small></td>
+        <td>${escapeHtml(p.senderName || '-')}</td>
+        <td>${formatRupiah(p.amount)}</td>
+        <td>${proofCell}</td>
+        <td><span class="badge badge-info">${escapeHtml(p.status)}</span></td>
         <td style="display:flex;flex-wrap:wrap;gap:6px;">
-          <button type="button" class="btn btn-primary btn-sm verify-btn" data-id="${d.id}" data-bid="${p.bookingId}" data-col="${p.bookingCollection || 'bookings'}" data-status="Paid">Lunas (Paid)</button>
-          <button type="button" class="btn btn-outline btn-sm verify-btn" data-id="${d.id}" data-bid="${p.bookingId}" data-col="${p.bookingCollection || 'bookings'}" data-status="Partially Paid">DP</button>
-          <button type="button" class="btn btn-danger btn-sm verify-btn" data-id="${d.id}" data-bid="${p.bookingId}" data-col="${p.bookingCollection || 'bookings'}" data-status="Rejected">Tolak</button>
+          <button type="button" class="btn btn-primary btn-sm verify-btn" data-id="${d.id}" data-bid="${escapeHtml(p.bookingId || '')}" data-col="${escapeHtml(p.bookingCollection || 'bookings')}" data-status="Paid">Lunas (Paid)</button>
+          <button type="button" class="btn btn-outline btn-sm verify-btn" data-id="${d.id}" data-bid="${escapeHtml(p.bookingId || '')}" data-col="${escapeHtml(p.bookingCollection || 'bookings')}" data-status="Partially Paid">DP</button>
+          <button type="button" class="btn btn-danger btn-sm verify-btn" data-id="${d.id}" data-bid="${escapeHtml(p.bookingId || '')}" data-col="${escapeHtml(p.bookingCollection || 'bookings')}" data-status="Rejected">Tolak</button>
         </td>
       </tr>
     `;

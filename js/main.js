@@ -54,9 +54,27 @@ export function showToast(message, type = 'success') {
   }, 4000);
 }
 
-export function buildWhatsAppUrl(customMessage) {
-  const base = 'https://wa.me/6287830371966';
-  if (!customMessage) return DEFAULT_WHATSAPP_URL;
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function normalizePhone62(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) return '62' + digits.slice(1);
+  if (digits.startsWith('62')) return digits;
+  return '62' + digits;
+}
+
+export function buildWhatsAppUrl(customMessage, targetPhone = '') {
+  const normalized = normalizePhone62(targetPhone) || '6287830371966';
+  const base = `https://wa.me/${normalized}`;
+  if (!customMessage) return targetPhone ? base : DEFAULT_WHATSAPP_URL;
   return `${base}?text=${encodeURIComponent(customMessage)}`;
 }
 
@@ -282,6 +300,11 @@ export async function loadPublicSettings() {
       if (s.whatsappUrl) waEl.href = s.whatsappUrl;
     }
     if (igEl && s.instagramUrl) igEl.href = s.instagramUrl;
+    if (s.logoUrl) {
+      document.querySelectorAll('.brand-logo img').forEach((img) => {
+        img.src = s.logoUrl;
+      });
+    }
     return s;
   } catch (err) {
     console.warn('Could not load public settings:', err.message);

@@ -5,12 +5,13 @@
 import { db, isFirebaseConfigured } from '../firebase-config.js';
 import { requireAdmin, initAdminShell } from './admin-auth.js';
 import { formatCurrency } from '../language.js';
-import { showToast, buildWhatsAppUrl } from '../main.js';
+import { showToast, buildWhatsAppUrl, escapeHtml } from '../main.js';
 import {
   collection,
   getDocs,
   doc,
   updateDoc,
+  deleteDoc,
   query,
   limit,
   serverTimestamp
@@ -47,23 +48,62 @@ function renderTable() {
     return;
   }
 
-  tbody.innerHTML = filtered.map((b) => `
-    <tr>
-      <td><strong>${b.bookingCode || b.id.slice(0, 8)}</strong></td>
-      <td>${b.customerName || '-'}<br><small style="color:var(--color-text-muted);">${b.phone || b.customerEmail || ''}</small></td>
-      <td>${b.serviceType} - ${b.itemName || '-'}</td>
-      <td>${b.travelDate || `${b.startDate || ''} s/d ${b.endDate || ''}`}</td>
-      <td>${formatCurrency(b.totalPrice)}<br><small>${b.paymentType || 'Full'} (${b.dpPercentage || 100}%)</small></td>
-      <td><span class="badge badge-info">${b.status}</span><br><small>${b.paymentStatus || 'Unpaid'}</small></td>
-      <td>
-        <button type="button" class="btn btn-primary btn-sm edit-booking-btn" data-id="${b.id}">Kelola</button>
-        <a href="${buildWhatsAppUrl(`Halo ${b.customerName || ''}, terkait pesanan ${b.bookingCode} di Nusantara Sasak Travel & Rental`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>
-      </td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = filtered.map((b) => {
+    const waHref = b.phone
+      ? buildWhatsAppUrl(
+          `Halo ${b.customerName || 'Pelanggan'}, kami dari Admin Nusantara Sasak Travel and Rental ingin mengonfirmasi pesanan ${b.bookingCode || ''} (${b.itemName || b.serviceType}).`,
+          b.phone
+        )
+      : '';
+    return `
+      <tr>
+        <td><strong>${escapeHtml(b.bookingCode || b.id.slice(0, 8))}</strong></td>
+        <td>${escapeHtml(b.customerName || '-')}<br><small style="color:var(--color-text-muted);">${escapeHtml(b.phone || b.customerEmail || '')}</small></td>
+        <td>${escapeHtml(b.serviceType)} - ${escapeHtml(b.itemName || '-')}</td>
+        <td>${escapeHtml(b.travelDate || `${b.startDate || ''} s/d ${b.endDate || ''}`)}</td>
+        <td>${formatCurrency(b.totalPrice)}<br><small>${escapeHtml(b.paymentType || 'Full')} (${b.dpPercentage || 100}%)</small></td>
+        <td><span class="badge badge-info">${escapeHtml(b.status)}</span><br><small>${escapeHtml(b.paymentStatus || 'Unpaid')}</small></td>
+        <td style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm edit-booking-btn" data-id="${b.id}">Kelola</button>
+          ${b.status !== 'Completed' ? `<button type="button" class="btn btn-outline btn-sm complete-booking-btn" data-id="${b.id}">Selesai</button>` : ''}
+          ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WA</a>` : ''}
+          <button type="button" class="btn btn-danger btn-sm del-booking-btn" data-id="${b.id}" data-code="${escapeHtml(b.bookingCode || b.id)}">Hapus</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
 
   tbody.querySelectorAll('.edit-booking-btn').forEach((btn) => {
     btn.addEventListener('click', () => openManageModal(btn.dataset.id));
+  });
+
+  tbody.querySelectorAll('.complete-booking-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Tandai pesanan ini sebagai Completed (Selesai)?')) return;
+      try {
+        await updateDoc(doc(db, 'bookings', btn.dataset.id), {
+          status: 'Completed',
+          updatedAt: serverTimestamp()
+        });
+        showToast('Pesanan ditandai selesai (Completed).', 'success');
+        await loadBookings();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+
+  tbody.querySelectorAll('.del-booking-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(`Hapus permanen booking ${btn.dataset.code}?`)) return;
+      try {
+        await deleteDoc(doc(db, 'bookings', btn.dataset.id));
+        showToast('Booking berhasil dihapus.', 'success');
+        await loadBookings();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
   });
 }
 

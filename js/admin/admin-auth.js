@@ -136,6 +136,15 @@ export function initAdminShell(activeKey, pageTitle) {
 
   applyTranslations();
   refreshIcons();
+
+  if (isFirebaseConfigured() && db) {
+    getDoc(doc(db, 'settings', 'company')).then((snap) => {
+      if (snap.exists() && snap.data().logoUrl) {
+        const logoImg = document.querySelector('.admin-brand img');
+        if (logoImg) logoImg.src = snap.data().logoUrl;
+      }
+    }).catch(() => {});
+  }
 }
 
 function initAdminLogin() {

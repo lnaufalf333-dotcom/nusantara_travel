@@ -4,8 +4,8 @@
 
 import { db, storage, isFirebaseConfigured } from './firebase-config.js';
 import { requireAuth, logoutUser } from './auth.js';
-import { formatCurrency, t } from './language.js';
-import { showToast } from './main.js';
+import { formatCurrency, formatRupiah, t } from './language.js';
+import { showToast, escapeHtml } from './main.js';
 import {
   doc,
   getDoc,
@@ -47,26 +47,28 @@ async function initPaymentPage() {
   const bookingId = params.get('id');
   const colName = params.get('col') === 'custom_trips' ? 'custom_trips' : 'bookings';
 
-  // Load Bank Settings configured by Admin
+  // Load Bank & QRIS Settings configured by Admin
   let bankReady = false;
+  let qrisUrl = '';
   try {
     const sSnap = await getDoc(doc(db, 'settings', 'company'));
     const s = sSnap.exists() ? sSnap.data() : {};
+    qrisUrl = s.qrisImageUrl || '';
     if (s.bankName && s.bankAccountNumber && s.bankAccountHolder) {
       bankReady = true;
       bankHost.innerHTML = `
         <div class="bank-box">
           <h4>Instruksi Pembayaran / Payment Instructions</h4>
-          <p style="margin-top:8px;"><strong>Bank / Metode:</strong> ${s.bankName} (${s.paymentMethod || 'Transfer Bank'})</p>
-          <p><strong>No. Rekening:</strong> ${s.bankAccountNumber}</p>
-          <p><strong>Atas Nama:</strong> ${s.bankAccountHolder}</p>
-          ${s.paymentInstructions ? `<p style="margin-top:8px;font-size:0.9rem;color:var(--color-text-muted);">${s.paymentInstructions}</p>` : ''}
+          <p style="margin-top:8px;"><strong>Bank / Metode:</strong> ${escapeHtml(s.bankName)} (${escapeHtml(s.paymentMethod || 'Transfer Bank')})</p>
+          <p><strong>No. Rekening:</strong> ${escapeHtml(s.bankAccountNumber)}</p>
+          <p><strong>Atas Nama:</strong> ${escapeHtml(s.bankAccountHolder)}</p>
+          ${s.paymentInstructions ? `<p style="margin-top:8px;font-size:0.9rem;color:var(--color-text-muted);">${escapeHtml(s.paymentInstructions)}</p>` : ''}
         </div>
       `;
     } else {
       bankHost.innerHTML = `
         <div class="notice-box" style="margin-bottom:20px;">
-          <strong>Informasi Rekening Belum Tersedia:</strong> Admin belum mengatur nomor rekening perusahaan di Admin Settings. Pembayaran belum dapat diproses sebelum informasi rekening dikonfigurasi.
+          <strong>Informasi Rekening Belum Tersedia:</strong> Admin belum mengatur nomor rekening perusahaan di Admin Settings. Anda tetap dapat memilih metode <strong>Bayar Langsung</strong> jika disetujui admin.
         </div>
       `;
     }
@@ -116,15 +118,13 @@ async function initPaymentPage() {
     </div>
   `;
 
-  if (!bankReady || total <= 0) {
+  if (total <= 0) {
     if (form) form.style.display = 'none';
-    if (total <= 0) {
-      detailsHost.innerHTML += `
-        <div class="notice-box" style="margin-bottom:20px;">
-          <strong>Menunggu Penawaran Harga Admin:</strong> Total tagihan untuk pesanan ini belum ditetapkan oleh admin. Setelah admin menetapkan harga, form unggah bukti transfer akan aktif di sini.
-        </div>
-      `;
-    }
+    detailsHost.innerHTML += `
+      <div class="notice-box" style="margin-bottom:20px;">
+        <strong>Menunggu Penawaran Harga Admin:</strong> Total tagihan untuk pesanan ini belum ditetapkan oleh admin. Setelah admin menetapkan harga, form konfirmasi pembayaran akan aktif di sini.
+      </div>
+    `;
   } else {
     const amountInput = document.getElementById('proof-amount');
     if (amountInput && !amountInput.value) {
@@ -132,45 +132,76 @@ async function initPaymentPage() {
     }
   }
 
+  const methodSelect = document.getElementById('pay-method-select');
+  const qrisBox = document.getElementById('qris-preview-box');
+  const qrisImg = document.getElementById('qris-preview-img');
+  const cashBox = document.getElementById('cash-note-box');
+  const fileGroup = document.getElementById('proof-file-group');
+  const fileInputEl = document.getElementById('proof-file');
+
+  const syncMethodUI = () => {
+    const m = methodSelect?.value || 'Transfer Bank';
+    if (qrisBox) {
+      qrisBox.style.display = m === 'QRIS' && qrisUrl ? 'block' : 'none';
+      if (qrisImg && qrisUrl) qrisImg.src = qrisUrl;
+    }
+    if (cashBox) cashBox.style.display = m === 'Bayar Langsung' ? 'block' : 'none';
+    if (fileGroup) fileGroup.style.display = m === 'Bayar Langsung' ? 'none' : 'flex';
+    if (fileInputEl) fileInputEl.required = m !== 'Bayar Langsung';
+  };
+  methodSelect?.addEventListener('change', syncMethodUI);
+  syncMethodUI();
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!bankReady) {
-      showToast('Informasi rekening belum diatur admin.', 'error');
+    const paymentMethod = methodSelect?.value || 'Transfer Bank';
+    if (paymentMethod === 'Transfer Bank' && !bankReady) {
+      showToast('Informasi rekening belum diatur admin. Pilih QRIS atau Bayar Langsung.', 'error');
+      return;
+    }
+    if (paymentMethod === 'QRIS' && !qrisUrl) {
+      showToast('Gambar QRIS belum diatur admin.', 'error');
       return;
     }
 
-    const fileInput = document.getElementById('proof-file');
-    const file = fileInput.files[0];
+    const file = fileInputEl?.files[0];
     const amountPaid = Number(document.getElementById('proof-amount').value);
     const senderName = document.getElementById('proof-sender').value.trim();
 
-    if (!file) {
-      showToast('Pilih file bukti transfer.', 'error');
-      return;
-    }
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      showToast('Format file harus JPG, PNG, WEBP, atau PDF.', 'error');
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      showToast('Ukuran file maksimal 5MB.', 'error');
-      return;
+    if (paymentMethod !== 'Bayar Langsung') {
+      if (!file) {
+        showToast('Pilih file bukti transfer.', 'error');
+        return;
+      }
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        showToast('Format file harus JPG, PNG, WEBP, atau PDF.', 'error');
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        showToast('Ukuran file maksimal 5MB.', 'error');
+        return;
+      }
     }
 
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
 
     try {
-      const storagePath = `payment_proofs/${user.uid}/${bookingId}/${Date.now()}_${file.name}`;
-      const storageRef = ref(storage, storagePath);
-      await uploadBytes(storageRef, file);
-      const proofUrl = await getDownloadURL(storageRef);
+      let proofUrl = '';
+      let storagePath = '';
+      if (file && paymentMethod !== 'Bayar Langsung') {
+        storagePath = `payment_proofs/${user.uid}/${bookingId}/${Date.now()}_${file.name}`;
+        const storageRef = ref(storage, storagePath);
+        await uploadBytes(storageRef, file);
+        proofUrl = await getDownloadURL(storageRef);
+      }
 
       await addDoc(collection(db, 'payments'), {
         uid: user.uid,
         bookingId,
         bookingCollection: colName,
         bookingCode: b.bookingCode,
+        paymentMethod,
         amount: amountPaid,
         senderName,
         proofUrl,

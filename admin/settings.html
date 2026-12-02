@@ -30,8 +30,13 @@
           </div>
           <div class="form-group"><label class="form-label">Alamat Lengkap</label><textarea id="set-address" class="form-control">Mengalung, Kuta Mandalika, Pujut, Lombok Tengah, Nusa Tenggara Barat, Indonesia.</textarea></div>
 
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">URL Logo Website (Opsional)</label><input type="url" id="set-logo-url" class="form-control" placeholder="https://..."></div>
+            <div class="form-group"><label class="form-label">Atau Unggah Logo Website</label><input type="file" id="set-logo-file" class="form-control" accept="image/*"></div>
+          </div>
+
           <hr style="margin:24px 0;border:none;border-top:1px solid var(--color-border);">
-          <h3 style="margin-bottom:14px;">Informasi Pembayaran Manual</h3>
+          <h3 style="margin-bottom:14px;">Informasi Pembayaran Manual &amp; QRIS</h3>
           <div class="form-row">
             <div class="form-group"><label class="form-label">Nama Bank</label><input type="text" id="set-bank-name" class="form-control" placeholder="Contoh: Bank Mandiri / BCA / BRI"></div>
             <div class="form-group"><label class="form-label">Nomor Rekening</label><input type="text" id="set-bank-number" class="form-control" placeholder="Isi nomor rekening resmi"></div>
@@ -39,6 +44,10 @@
           <div class="form-row">
             <div class="form-group"><label class="form-label">Nama Pemilik Rekening</label><input type="text" id="set-bank-holder" class="form-control" placeholder="Sesuai buku tabungan"></div>
             <div class="form-group"><label class="form-label">Metode Pembayaran</label><input type="text" id="set-pay-method" class="form-control" value="Transfer Bank"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">URL Gambar QRIS (Opsional)</label><input type="url" id="set-qris-url" class="form-control" placeholder="https://..."></div>
+            <div class="form-group"><label class="form-label">Atau Unggah Gambar QRIS</label><input type="file" id="set-qris-file" class="form-control" accept="image/*"></div>
           </div>
           <div class="form-group"><label class="form-label">Instruksi Tambahan</label><textarea id="set-pay-instructions" class="form-control" placeholder="Contoh: Cantumkan kode booking pada berita transfer."></textarea></div>
 

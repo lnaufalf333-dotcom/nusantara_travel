@@ -34,6 +34,37 @@
     </div>
   </main>
 
+  <div id="review-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Beri Rating &amp; Ulasan</h3>
+        <button type="button" id="close-review-modal" class="modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="booking-review-form">
+        <input type="hidden" id="rev-booking-id">
+        <div class="form-group">
+          <label class="form-label">Nama Anda</label>
+          <input type="text" id="rev-cust-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating Bintang</label>
+          <select id="rev-cust-rating" class="form-control">
+            <option value="5">★★★★★ (5 - Sangat Baik)</option>
+            <option value="4">★★★★☆ (4 - Baik)</option>
+            <option value="3">★★★☆☆ (3 - Cukup)</option>
+            <option value="2">★★☆☆☆ (2 - Kurang)</option>
+            <option value="1">★☆☆☆☆ (1 - Buruk)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ulasan Pengalaman Anda</label>
+          <textarea id="rev-cust-msg" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
+
   <div id="site-footer"></div>
   <script type="module" src="../js/main.js"></script>
   <script type="module" src="../js/profile.js"></script>

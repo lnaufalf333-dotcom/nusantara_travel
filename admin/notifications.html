@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/booking.css">
   <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/responsive.css">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="admin-body">
@@ -23,37 +24,85 @@
       </section>
     </main>
   </div>
+
+  <div id="notif-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Notifikasi</h3>
+        <button type="button" id="close-notif-modal" class="modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="edit-notif-form">
+        <input type="hidden" id="edit-notif-id">
+        <div class="form-group"><label class="form-label">Judul</label><input type="text" id="edit-notif-title" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Pesan</label><textarea id="edit-notif-msg" class="form-control" required></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { db, isFirebaseConfigured } from '../js/firebase-config.js';
     import { requireAdmin, initAdminShell } from '../js/admin/admin-auth.js';
-    import { showToast } from '../js/main.js';
-    import { collection, getDocs, doc, updateDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+    import { showToast, escapeHtml } from '../js/main.js';
+    import { collection, getDocs, doc, updateDoc, deleteDoc, query, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    let items = [];
 
     async function load() {
-      const snap = await getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(50)));
       const host = document.getElementById('notif-list');
-      if (snap.empty) {
-        host.innerHTML = `<p style="color:var(--color-text-muted);">Belum ada notifikasi.</p>`;
-        return;
-      }
-      host.innerHTML = snap.docs.map((d) => {
-        const n = d.data();
-        return `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid var(--color-surface-alt);background:${n.read ? '#FFF' : '#FAF8F5'};">
-            <div>
-              <strong>${n.title || 'Notifikasi'}</strong>
-              <p style="font-size:0.9rem;color:var(--color-text-muted);">${n.message || ''}</p>
+      try {
+        const snap = await getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(50)));
+        items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!items.length) {
+          host.innerHTML = `<p style="color:var(--color-text-muted);">Belum ada notifikasi.</p>`;
+          return;
+        }
+        host.innerHTML = items.map((n) => `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--color-surface-alt);background:${n.read ? '#FFF' : '#FAF8F5'};">
+            <div style="min-width:0;flex:1;">
+              <strong>${escapeHtml(n.title || 'Notifikasi')}</strong>
+              <p style="font-size:0.9rem;color:var(--color-text-muted);">${escapeHtml(n.message || '')}</p>
             </div>
-            ${!n.read ? `<button type="button" class="btn btn-outline btn-sm read-btn" data-id="${d.id}">Tandai Dibaca</button>` : '<span class="badge badge-neutral">Dibaca</span>'}
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${!n.read ? `<button type="button" class="btn btn-outline btn-sm read-btn" data-id="${n.id}">Tandai Dibaca</button>` : '<span class="badge badge-neutral">Dibaca</span>'}
+              <button type="button" class="btn btn-primary btn-sm edit-btn" data-id="${n.id}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm del-btn" data-id="${n.id}">Hapus</button>
+            </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
 
-      host.querySelectorAll('.read-btn').forEach((b) => b.addEventListener('click', async () => {
-        await updateDoc(doc(db, 'notifications', b.dataset.id), { read: true });
-        showToast('Notifikasi ditandai sudah dibaca.', 'success');
-        load();
-      }));
+        host.querySelectorAll('.read-btn').forEach((b) => b.addEventListener('click', async () => {
+          try {
+            await updateDoc(doc(db, 'notifications', b.dataset.id), { read: true });
+            showToast('Notifikasi ditandai sudah dibaca.', 'success');
+            load();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }));
+
+        host.querySelectorAll('.edit-btn').forEach((b) => b.addEventListener('click', () => {
+          const n = items.find((i) => i.id === b.dataset.id);
+          if (!n) return;
+          document.getElementById('edit-notif-id').value = n.id;
+          document.getElementById('edit-notif-title').value = n.title || '';
+          document.getElementById('edit-notif-msg').value = n.message || '';
+          document.getElementById('notif-modal').classList.add('open');
+        }));
+
+        host.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('Hapus notifikasi ini?')) return;
+          try {
+            await deleteDoc(doc(db, 'notifications', b.dataset.id));
+            showToast('Notifikasi dihapus.', 'success');
+            load();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        }));
+      } catch (err) {
+        host.innerHTML = `<p style="color:var(--color-danger);">Gagal memuat notifikasi: ${escapeHtml(err.message)}</p>`;
+      }
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -61,6 +110,26 @@
       if (!isFirebaseConfigured()) return;
       if (!(await requireAdmin())) return;
       await load();
+
+      document.getElementById('close-notif-modal')?.addEventListener('click', () => {
+        document.getElementById('notif-modal').classList.remove('open');
+      });
+
+      document.getElementById('edit-notif-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-notif-id').value;
+        try {
+          await updateDoc(doc(db, 'notifications', id), {
+            title: document.getElementById('edit-notif-title').value.trim(),
+            message: document.getElementById('edit-notif-msg').value.trim()
+          });
+          document.getElementById('notif-modal').classList.remove('open');
+          showToast('Notifikasi diperbarui.', 'success');
+          load();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
     });
   </script>
 </body>

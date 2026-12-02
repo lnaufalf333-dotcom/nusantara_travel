@@ -4,7 +4,8 @@
 
 import { db, isFirebaseConfigured } from '../firebase-config.js';
 import { requireAdmin, initAdminShell } from './admin-auth.js';
-import { formatCurrency } from '../language.js';
+import { formatCurrency, formatRupiah } from '../language.js';
+import { escapeHtml } from '../main.js';
 import {
   collection,
   getDocs,
@@ -39,18 +40,18 @@ async function init() {
     document.getElementById('stat-pending-bookings').textContent = pendingCount;
     document.getElementById('stat-confirmed-bookings').textContent = confirmedCount;
     document.getElementById('stat-total-users').textContent = uSnap.size;
-    document.getElementById('stat-total-payments').textContent = formatCurrency(paidTotal);
+    document.getElementById('stat-total-payments').textContent = formatRupiah(paidTotal);
 
     const recentHost = document.getElementById('recent-bookings-body');
     const recent = bookings.slice(0, 6);
     recentHost.innerHTML = recent.length
       ? recent.map((b) => `
         <tr>
-          <td><strong>${b.bookingCode || b.id.slice(0, 8)}</strong></td>
-          <td>${b.customerName || b.customerEmail || '-'}</td>
-          <td>${b.itemName || b.serviceType}</td>
+          <td><strong>${escapeHtml(b.bookingCode || b.id.slice(0, 8))}</strong></td>
+          <td>${escapeHtml(b.customerName || b.customerEmail || '-')}</td>
+          <td>${escapeHtml(b.itemName || b.serviceType)}</td>
           <td>${formatCurrency(b.totalPrice)}</td>
-          <td><span class="badge badge-info">${b.status}</span></td>
+          <td><span class="badge badge-info">${escapeHtml(b.status)}</span></td>
         </tr>
       `).join('')
       : `<tr><td colspan="5">Belum ada booking.</td></tr>`;
@@ -62,8 +63,8 @@ async function init() {
           const n = d.data();
           return `
             <div style="padding:10px 0;border-bottom:1px solid var(--color-surface-alt);">
-              <strong>${n.title || 'Notifikasi'}</strong>
-              <p style="font-size:0.86rem;color:var(--color-text-muted);">${n.message || ''}</p>
+              <strong>${escapeHtml(n.title || 'Notifikasi')}</strong>
+              <p style="font-size:0.86rem;color:var(--color-text-muted);">${escapeHtml(n.message || '')}</p>
             </div>
           `;
         }).join('');

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/booking.css">
   <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/responsive.css">
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="admin-body">
@@ -34,6 +35,38 @@
       </section>
     </main>
   </div>
+
+  <div id="user-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Pengguna</h3>
+        <button type="button" id="close-user-modal" class="modal-close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="edit-user-form">
+        <input type="hidden" id="edit-user-id">
+        <div class="form-group"><label class="form-label">Nama Lengkap</label><input type="text" id="edit-user-name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Nomor Telepon / WA</label><input type="tel" id="edit-user-phone" class="form-control"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select id="edit-user-role" class="form-control">
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="edit-user-status" class="form-control">
+              <option value="active">active</option>
+              <option value="blocked">blocked</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module" src="../js/admin/users.js"></script>
 </body>
 </html>
