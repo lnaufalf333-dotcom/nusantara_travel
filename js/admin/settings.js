@@ -22,6 +22,7 @@ async function init() {
       document.getElementById('set-whatsapp').value = s.whatsapp || '087830371966';
       document.getElementById('set-email').value = s.email || '';
       document.getElementById('set-address').value = s.address || 'Mengalung, Kuta Mandalika, Pujut, Lombok Tengah, Nusa Tenggara Barat, Indonesia.';
+      document.getElementById('set-map-url').value = s.mapUrl || '';
       document.getElementById('set-instagram').value = s.instagramUrl || 'https://www.instagram.com/nuarsa_travel_rental?evlk=MXEwYm92cm1lejhieA==';
       document.getElementById('set-logo-url').value = s.logoUrl || '';
       document.getElementById('set-bank-name').value = s.bankName || '';
@@ -71,6 +72,7 @@ async function init() {
         whatsapp: document.getElementById('set-whatsapp').value.trim(),
         email: document.getElementById('set-email').value.trim(),
         address: document.getElementById('set-address').value.trim(),
+        mapUrl: document.getElementById('set-map-url').value.trim(),
         instagramUrl: document.getElementById('set-instagram').value.trim(),
         logoUrl,
         bankName: document.getElementById('set-bank-name').value.trim(),

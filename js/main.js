@@ -97,6 +97,17 @@ export function normalizePhone62(phone) {
   return '62' + digits;
 }
 
+export function toGoogleMapsEmbedUrl(input) {
+  const raw = String(input || '').trim();
+  if (!raw) {
+    return `https://maps.google.com/maps?q=${encodeURIComponent(DEFAULT_ADDRESS)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+  }
+  if (raw.includes('/maps/embed') || raw.includes('output=embed')) {
+    return raw;
+  }
+  return `https://maps.google.com/maps?q=${encodeURIComponent(raw)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+}
+
 export function buildWhatsAppUrl(customMessage, targetPhone = '') {
   const normalized = normalizePhone62(targetPhone) || '6287830371966';
   const base = `https://wa.me/${normalized}`;
@@ -330,6 +341,10 @@ export async function loadPublicSettings() {
       document.querySelectorAll('.brand-logo img').forEach((img) => {
         img.src = s.logoUrl;
       });
+    }
+    const mapFrame = document.getElementById('company-map-iframe');
+    if (mapFrame) {
+      mapFrame.src = toGoogleMapsEmbedUrl(s.mapUrl || s.address);
     }
     return s;
   } catch (err) {
