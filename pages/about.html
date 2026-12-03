@@ -76,5 +76,31 @@
 
   <div id="site-footer"></div>
   <script type="module" src="../js/main.js"></script>
+  <script type="module">
+    import { db, isFirebaseConfigured } from '../js/firebase-config.js';
+    import { pickLocalized } from '../js/language.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+    async function loadAboutContent() {
+      if (!isFirebaseConfigured() || !db) return;
+      try {
+        const snap = await getDoc(doc(db, 'website_content', 'homepage'));
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const apply = () => {
+          const headline = pickLocalized(data, 'aboutHeadline');
+          const desc = pickLocalized(data, 'aboutDesc');
+          if (headline) document.getElementById('about-page-heading').textContent = headline;
+          if (desc) document.getElementById('about-page-body').textContent = desc;
+        };
+        apply();
+        window.addEventListener('languageChanged', apply);
+      } catch (err) {
+        console.warn('Could not load about content:', err.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAboutContent);
+  </script>
 </body>
 </html>
