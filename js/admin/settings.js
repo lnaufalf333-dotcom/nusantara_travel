@@ -41,6 +41,10 @@ async function init() {
     try {
       let logoUrl = document.getElementById('set-logo-url').value.trim();
       const logoFile = document.getElementById('set-logo-file')?.files[0];
+      if (!logoFile && logoUrl.startsWith('blob:')) {
+        showToast('Link blob: dari WhatsApp Web tidak bisa dipakai. Kosongkan kolom URL lalu pilih file lewat tombol Choose File.', 'error');
+        return;
+      }
       if (logoFile) {
         try {
           const lRef = ref(storage, `packages/logo_${Date.now()}_${logoFile.name}`);
@@ -55,6 +59,10 @@ async function init() {
 
       let qrisImageUrl = document.getElementById('set-qris-url').value.trim();
       const qrisFile = document.getElementById('set-qris-file')?.files[0];
+      if (!qrisFile && qrisImageUrl.startsWith('blob:')) {
+        showToast('Link blob: dari WhatsApp Web tidak bisa dipakai. Kosongkan kolom URL lalu pilih file lewat tombol Choose File.', 'error');
+        return;
+      }
       if (qrisFile) {
         try {
           const qRef = ref(storage, `packages/qris_${Date.now()}_${qrisFile.name}`);
