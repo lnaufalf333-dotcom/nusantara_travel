@@ -198,7 +198,33 @@ export function initNavbarAndFooter() {
 
   const footerHost = document.getElementById('site-footer');
   if (footerHost) {
+    const hasInlineMap = Boolean(document.getElementById('company-map-iframe'));
+    const globalMapSection = hasInlineMap
+      ? ''
+      : `
+        <section class="section section-alt" style="padding:48px 0;">
+          <div class="container">
+            <div class="feature-card" style="padding:20px;">
+              <h3 style="margin-bottom:12px;">Lokasi Kami / Our Location</h3>
+              <div style="border-radius:12px;overflow:hidden;border:1px solid var(--color-border);">
+                <iframe
+                  id="company-map-iframe"
+                  title="Lokasi Nusantara Sasak Travel and Rental"
+                  src="${toGoogleMapsEmbedUrl('')}"
+                  width="100%"
+                  height="320"
+                  style="border:0;display:block;"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
     footerHost.innerHTML = `
+      ${globalMapSection}
       <footer class="footer">
         <div class="container">
           <div class="footer-grid">
