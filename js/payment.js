@@ -5,7 +5,7 @@
 import { db, storage, isFirebaseConfigured } from './firebase-config.js';
 import { requireAuth, logoutUser } from './auth.js';
 import { formatCurrency, formatRupiah, t } from './language.js';
-import { showToast, escapeHtml } from './main.js';
+import { showToast, escapeHtml, fileToCompressedDataUrl } from './main.js';
 import {
   doc,
   getDoc,
@@ -190,10 +190,19 @@ async function initPaymentPage() {
       let proofUrl = '';
       let storagePath = '';
       if (file && paymentMethod !== 'Bayar Langsung') {
-        storagePath = `payment_proofs/${user.uid}/${bookingId}/${Date.now()}_${file.name}`;
-        const storageRef = ref(storage, storagePath);
-        await uploadBytes(storageRef, file);
-        proofUrl = await getDownloadURL(storageRef);
+        try {
+          storagePath = `payment_proofs/${user.uid}/${bookingId}/${Date.now()}_${file.name}`;
+          const storageRef = ref(storage, storagePath);
+          await uploadBytes(storageRef, file);
+          proofUrl = await getDownloadURL(storageRef);
+        } catch (storageErr) {
+          console.warn('Storage upload failed, using compressed image fallback:', storageErr.message);
+          if (file.type.startsWith('image/')) {
+            proofUrl = await fileToCompressedDataUrl(file, 720, 0.75);
+          } else {
+            throw storageErr;
+          }
+        }
       }
 
       await addDoc(collection(db, 'payments'), {
